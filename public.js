@@ -719,20 +719,30 @@
   async function loadPublicJsonFromServer() {
     // 1순위: Firebase Cloud Firestore (/public_results/latest) 실시간 조회
     const fbRes = await S.FirestoreClient.fetchPublicResults();
-    if (fbRes.ok && fbRes.data) {
+    if (fbRes.ok && fbRes.data && Array.isArray(fbRes.data.interviews) && fbRes.data.interviews.length > 0) {
       applyPublicData(fbRes.data, 'Firebase 실시간 공개 결과');
       return;
     }
 
-    // 2순위: 정적 public.json 폴백
+    // 2순위: 저장소 정적 public.json 조회
     try {
       const resp = await fetch('public.json', { cache: 'no-store' });
-      if (!resp.ok) throw new Error('HTTP ' + resp.status);
-      const data = await resp.json();
-      applyPublicData(data, 'public.json');
-    } catch (_) {
-      applyPublicData({ generatedAt: null, actors: [], interviews: [] }, '');
+      if (resp.ok) {
+        const data = await resp.json();
+        if (data && Array.isArray(data.interviews) && data.interviews.length > 0) {
+          applyPublicData(data, '저장소 공개 결과(public.json)');
+          return;
+        }
+      }
+    } catch (_) {}
+
+    // 3순위: 내장 폴백 데이터 (로컬 file:// 열람 시에도 즉시 표시)
+    if (window.ANT_PUBLIC_FALLBACK && Array.isArray(window.ANT_PUBLIC_FALLBACK.interviews) && window.ANT_PUBLIC_FALLBACK.interviews.length > 0) {
+      applyPublicData(window.ANT_PUBLIC_FALLBACK, '공개 결과');
+      return;
     }
+
+    applyPublicData({ generatedAt: null, actors: [], interviews: [] }, '');
   }
 
   async function refreshLivePublicResults(silent = false) {
@@ -908,16 +918,49 @@
     }
     const actor = getPublicActorById(actorId);
     const related = (allCodes || []).filter((c) => c.actorId === actorId);
+    const helpN = related.filter((c) => c.direction === '돕는다').length;
+    const hinderN = related.filter((c) => c.direction === '가로막는다').length;
+    const bothN = related.filter((c) => c.direction === '둘 다').length;
+    const holdN = related.filter((c) => c.direction === '판단 보류').length;
     const pubQuotes = related.filter((c) => Boolean(c.quote));
+
+    // 참여자별 방향 분포 요약
+    const byParticipant = new Map();
+    related.forEach((c) => {
+      const pid = c.pseudonymId || '-';
+      if (!byParticipant.has(pid)) byParticipant.set(pid, []);
+      byParticipant.get(pid).push(c.direction);
+    });
+    const participantRows = Array.from(byParticipant.entries())
+      .map(
+        ([pid, dirs]) => `
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:6px; font-size:0.88rem;">
+          <strong>${S.escapeHtml(pid)}</strong>
+          ${dirs.map((d) => `<span class="badge ${S.getDirectionBadgeClass(d)}">${S.escapeHtml(d)}</span>`).join('')}
+        </div>
+      `
+      )
+      .join('');
+
     panel.innerHTML = `
       <h3 class="card-title" style="font-size:1.05rem;">${S.escapeHtml(actor.label)}</h3>
       <p class="card-desc">${S.escapeHtml(actor.description || '')}</p>
-      <div class="subtle-box">승인 코드 <strong>${related.length}건</strong></div>
+      <div class="subtle-box">
+        <div>승인 코드 총 <strong>${related.length}건</strong></div>
+        <div class="btn-group" style="margin-top:6px;">
+          <span class="badge badge-help">돕는 ${helpN}</span>
+          <span class="badge badge-hinder">가로막는 ${hinderN}</span>
+          <span class="badge badge-both">둘 다 ${bothN}</span>
+          <span class="badge badge-hold">판단 보류 ${holdN}</span>
+        </div>
+      </div>
+      <div class="form-label" style="margin-bottom:6px;">참여자별 언급 내역</div>
+      <div style="margin-bottom:12px;">${participantRows || '<div class="empty-suggestion">언급 없음</div>'}</div>
       <div class="form-label" style="margin-bottom:6px;">공개 선별 인용문 (${pubQuotes.length}건)</div>
       ${
         pubQuotes.length === 0
-          ? `<div class="empty-suggestion">공개 허가된 인용문이 없습니다.</div>`
-          : pubQuotes.map((c) => `<div class="quote-box"><strong>${S.escapeHtml(c.pseudonymId)}</strong><div>"${S.escapeHtml(c.quote)}"</div></div>`).join('')
+          ? `<div class="empty-suggestion">공개 허가된 인용문은 없으며 위 집계 결과만 공개되었습니다.</div>`
+          : pubQuotes.map((c) => `<div class="quote-box ${c.direction === '가로막는다' ? 'is-hinder' : ''}"><strong>${S.escapeHtml(c.pseudonymId)}</strong> <span class="badge ${S.getDirectionBadgeClass(c.direction)}">${S.escapeHtml(c.direction)}</span><div style="margin-top:4px;">"${S.escapeHtml(c.quote)}"</div></div>`).join('')
       }
     `;
   }
@@ -972,7 +1015,16 @@
                 .map((it) => {
                   const codes = (it.codes || []).filter((c) => c.actorId === a.id);
                   if (codes.length === 0) return `<td>-</td>`;
-                  return `<td><button type="button" class="compare-cell-btn" onclick="showPublicCompareDetail('${S.escapeHtml(it.pseudonymId)}', '${S.escapeHtml(a.id)}')">${codes.length}건</button></td>`;
+                  const h = codes.filter((c) => c.direction === '돕는다').length;
+                  const b = codes.filter((c) => c.direction === '가로막는다').length;
+                  const both = codes.filter((c) => c.direction === '둘 다').length;
+                  const hold = codes.filter((c) => c.direction === '판단 보류').length;
+                  const badges = [];
+                  if (h) badges.push(`<span class="badge badge-help">돕 ${h}</span>`);
+                  if (b) badges.push(`<span class="badge badge-hinder">막 ${b}</span>`);
+                  if (both) badges.push(`<span class="badge badge-both">둘 ${both}</span>`);
+                  if (hold) badges.push(`<span class="badge badge-hold">보 ${hold}</span>`);
+                  return `<td><button type="button" class="compare-cell-btn" onclick="showPublicCompareDetail('${S.escapeHtml(it.pseudonymId)}', '${S.escapeHtml(a.id)}')">${badges.join(' ')}</button></td>`;
                 })
                 .join('');
               return `<tr><td><strong>${S.escapeHtml(a.label)}</strong></td>${cells}</tr>`;

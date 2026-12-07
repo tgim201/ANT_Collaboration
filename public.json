@@ -138,85 +138,23 @@
       "employment": "정규 사서교사",
       "region": "중소도시",
       "codes": [
-        {
-          "actorId": "HighSchoolCreditSystem",
-          "direction": "가로막는다",
-          "systemLayer": "Macrosystem",
-          "quote": null
-        },
-        {
-          "actorId": "TimetableHours",
-          "direction": "둘 다",
-          "systemLayer": "Mesosystem",
-          "quote": null
-        },
-        {
-          "actorId": "CollegeEntrancePreoccupation",
-          "direction": "가로막는다",
-          "systemLayer": "Macrosystem",
-          "quote": null
-        },
-        {
-          "actorId": "PerformanceAssessment",
-          "direction": "돕는다",
-          "systemLayer": "Microsystem",
-          "quote": null
-        },
-        {
-          "actorId": "Student",
-          "direction": "돕는다",
-          "systemLayer": "Microsystem",
-          "quote": null
-        },
-        {
-          "actorId": "GenerativeAI",
-          "direction": "돕는다",
-          "systemLayer": "Chronosystem",
-          "quote": null
-        },
-        {
-          "actorId": "Student",
-          "direction": "둘 다",
-          "systemLayer": "Microsystem",
-          "quote": null
-        },
-        {
-          "actorId": "StudentHome",
-          "direction": "둘 다",
-          "systemLayer": "Mesosystem",
-          "quote": null
-        },
-        {
-          "actorId": "SubjectTeacher",
-          "direction": "가로막는다",
-          "systemLayer": "Microsystem",
-          "quote": null
-        },
-        {
-          "actorId": "CollegeEntrancePreoccupation",
-          "direction": "가로막는다",
-          "systemLayer": "Macrosystem",
-          "quote": null
-        }
+        { "actorId": "HighSchoolCreditSystem", "direction": "가로막는다", "systemLayer": "Macrosystem", "quote": null },
+        { "actorId": "TimetableHours", "direction": "둘 다", "systemLayer": "Mesosystem", "quote": null },
+        { "actorId": "CollegeEntrancePreoccupation", "direction": "가로막는다", "systemLayer": "Macrosystem", "quote": null },
+        { "actorId": "PerformanceAssessment", "direction": "돕는다", "systemLayer": "Microsystem", "quote": null },
+        { "actorId": "Student", "direction": "돕는다", "systemLayer": "Microsystem", "quote": null },
+        { "actorId": "GenerativeAI", "direction": "돕는다", "systemLayer": "Chronosystem", "quote": null },
+        { "actorId": "Student", "direction": "둘 다", "systemLayer": "Microsystem", "quote": null },
+        { "actorId": "StudentHome", "direction": "둘 다", "systemLayer": "Mesosystem", "quote": null },
+        { "actorId": "SubjectTeacher", "direction": "가로막는다", "systemLayer": "Microsystem", "quote": null },
+        { "actorId": "CollegeEntrancePreoccupation", "direction": "가로막는다", "systemLayer": "Macrosystem", "quote": null }
       ],
       "actorJudgments": {},
       "translation": {
-        "problematization": {
-          "linkedCount": 0,
-          "quotes": []
-        },
-        "interessement": {
-          "linkedCount": 0,
-          "quotes": []
-        },
-        "enrolment": {
-          "linkedCount": 0,
-          "quotes": []
-        },
-        "mobilization": {
-          "linkedCount": 0,
-          "quotes": []
-        }
+        "problematization": { "linkedCount": 0, "quotes": [] },
+        "interessement": { "linkedCount": 0, "quotes": [] },
+        "enrolment": { "linkedCount": 0, "quotes": [] },
+        "mobilization": { "linkedCount": 0, "quotes": [] }
       }
     },
     {
@@ -226,55 +164,18 @@
       "employment": "기간제 사서교사",
       "region": "중소도시",
       "codes": [
-        {
-          "actorId": "EmploymentType",
-          "direction": "가로막는다",
-          "systemLayer": "Exosystem",
-          "quote": null
-        },
-        {
-          "actorId": "PerformanceAssessment",
-          "direction": "가로막는다",
-          "systemLayer": "Microsystem",
-          "quote": null
-        },
-        {
-          "actorId": "SubjectTeacher",
-          "direction": "가로막는다",
-          "systemLayer": "Microsystem",
-          "quote": null
-        },
-        {
-          "actorId": "DigitalTransformation",
-          "direction": "돕는다",
-          "systemLayer": "Chronosystem",
-          "quote": null
-        },
-        {
-          "actorId": "GenerativeAI",
-          "direction": "돕는다",
-          "systemLayer": "Microsystem",
-          "quote": null
-        }
+        { "actorId": "EmploymentType", "direction": "가로막는다", "systemLayer": "Exosystem", "quote": null },
+        { "actorId": "PerformanceAssessment", "direction": "가로막는다", "systemLayer": "Microsystem", "quote": null },
+        { "actorId": "SubjectTeacher", "direction": "가로막는다", "systemLayer": "Microsystem", "quote": null },
+        { "actorId": "DigitalTransformation", "direction": "돕는다", "systemLayer": "Chronosystem", "quote": null },
+        { "actorId": "GenerativeAI", "direction": "돕는다", "systemLayer": "Microsystem", "quote": null }
       ],
       "actorJudgments": {},
       "translation": {
-        "problematization": {
-          "linkedCount": 0,
-          "quotes": []
-        },
-        "interessement": {
-          "linkedCount": 0,
-          "quotes": []
-        },
-        "enrolment": {
-          "linkedCount": 0,
-          "quotes": []
-        },
-        "mobilization": {
-          "linkedCount": 0,
-          "quotes": []
-        }
+        "problematization": { "linkedCount": 0, "quotes": [] },
+        "interessement": { "linkedCount": 0, "quotes": [] },
+        "enrolment": { "linkedCount": 0, "quotes": [] },
+        "mobilization": { "linkedCount": 0, "quotes": [] }
       }
     },
     {
@@ -284,55 +185,18 @@
       "employment": "정규 사서교사",
       "region": "중소도시",
       "codes": [
-        {
-          "actorId": "NationalCurriculum",
-          "direction": "돕는다",
-          "systemLayer": "Macrosystem",
-          "quote": null
-        },
-        {
-          "actorId": "PLC",
-          "direction": "돕는다",
-          "systemLayer": "Mesosystem",
-          "quote": null
-        },
-        {
-          "actorId": "SubjectTeacher",
-          "direction": "돕는다",
-          "systemLayer": "Microsystem",
-          "quote": null
-        },
-        {
-          "actorId": "Principal",
-          "direction": "돕는다",
-          "systemLayer": "Exosystem",
-          "quote": null
-        },
-        {
-          "actorId": "GenerativeAI",
-          "direction": "돕는다",
-          "systemLayer": "Chronosystem",
-          "quote": null
-        }
+        { "actorId": "NationalCurriculum", "direction": "돕는다", "systemLayer": "Macrosystem", "quote": null },
+        { "actorId": "PLC", "direction": "돕는다", "systemLayer": "Mesosystem", "quote": null },
+        { "actorId": "SubjectTeacher", "direction": "돕는다", "systemLayer": "Microsystem", "quote": null },
+        { "actorId": "Principal", "direction": "돕는다", "systemLayer": "Exosystem", "quote": null },
+        { "actorId": "GenerativeAI", "direction": "돕는다", "systemLayer": "Chronosystem", "quote": null }
       ],
       "actorJudgments": {},
       "translation": {
-        "problematization": {
-          "linkedCount": 0,
-          "quotes": []
-        },
-        "interessement": {
-          "linkedCount": 0,
-          "quotes": []
-        },
-        "enrolment": {
-          "linkedCount": 0,
-          "quotes": []
-        },
-        "mobilization": {
-          "linkedCount": 0,
-          "quotes": []
-        }
+        "problematization": { "linkedCount": 0, "quotes": [] },
+        "interessement": { "linkedCount": 0, "quotes": [] },
+        "enrolment": { "linkedCount": 0, "quotes": [] },
+        "mobilization": { "linkedCount": 0, "quotes": [] }
       }
     },
     {
@@ -342,49 +206,17 @@
       "employment": "정규 사서교사",
       "region": "대도시",
       "codes": [
-        {
-          "actorId": "SubjectTeacher",
-          "direction": "돕는다",
-          "systemLayer": "Microsystem",
-          "quote": null
-        },
-        {
-          "actorId": "GradeLevelCouncil",
-          "direction": "돕는다",
-          "systemLayer": "Mesosystem",
-          "quote": null
-        },
-        {
-          "actorId": "TimetableHours",
-          "direction": "가로막는다",
-          "systemLayer": "Mesosystem",
-          "quote": null
-        },
-        {
-          "actorId": "TimetableHours",
-          "direction": "가로막는다",
-          "systemLayer": "Mesosystem",
-          "quote": null
-        }
+        { "actorId": "SubjectTeacher", "direction": "돕는다", "systemLayer": "Microsystem", "quote": null },
+        { "actorId": "GradeLevelCouncil", "direction": "돕는다", "systemLayer": "Mesosystem", "quote": null },
+        { "actorId": "TimetableHours", "direction": "가로막는다", "systemLayer": "Mesosystem", "quote": null },
+        { "actorId": "TimetableHours", "direction": "가로막는다", "systemLayer": "Mesosystem", "quote": null }
       ],
       "actorJudgments": {},
       "translation": {
-        "problematization": {
-          "linkedCount": 0,
-          "quotes": []
-        },
-        "interessement": {
-          "linkedCount": 0,
-          "quotes": []
-        },
-        "enrolment": {
-          "linkedCount": 0,
-          "quotes": []
-        },
-        "mobilization": {
-          "linkedCount": 0,
-          "quotes": []
-        }
+        "problematization": { "linkedCount": 0, "quotes": [] },
+        "interessement": { "linkedCount": 0, "quotes": [] },
+        "enrolment": { "linkedCount": 0, "quotes": [] },
+        "mobilization": { "linkedCount": 0, "quotes": [] }
       }
     },
     {
@@ -394,79 +226,22 @@
       "employment": "정규 사서교사",
       "region": "읍·면/농산어촌",
       "codes": [
-        {
-          "actorId": "SchoolLibrary",
-          "direction": "가로막는다",
-          "systemLayer": "Microsystem",
-          "quote": null
-        },
-        {
-          "actorId": "SubjectTeacher",
-          "direction": "돕는다",
-          "systemLayer": "Microsystem",
-          "quote": null
-        },
-        {
-          "actorId": "SubjectTeacher",
-          "direction": "가로막는다",
-          "systemLayer": "Microsystem",
-          "quote": null
-        },
-        {
-          "actorId": "Student",
-          "direction": "돕는다",
-          "systemLayer": "Microsystem",
-          "quote": null
-        },
-        {
-          "actorId": "SchoolOperationCommittee",
-          "direction": "가로막는다",
-          "systemLayer": "Exosystem",
-          "quote": null
-        },
-        {
-          "actorId": "SchoolLibrary",
-          "direction": "돕는다",
-          "systemLayer": "Microsystem",
-          "quote": null
-        },
-        {
-          "actorId": "PublicLibrary",
-          "direction": "돕는다",
-          "systemLayer": "Exosystem",
-          "quote": null
-        },
-        {
-          "actorId": "PublicLibrary",
-          "direction": "돕는다",
-          "systemLayer": "Exosystem",
-          "quote": null
-        },
-        {
-          "actorId": "Principal",
-          "direction": "돕는다",
-          "systemLayer": "Exosystem",
-          "quote": null
-        }
+        { "actorId": "SchoolLibrary", "direction": "가로막는다", "systemLayer": "Microsystem", "quote": null },
+        { "actorId": "SubjectTeacher", "direction": "돕는다", "systemLayer": "Microsystem", "quote": null },
+        { "actorId": "SubjectTeacher", "direction": "가로막는다", "systemLayer": "Microsystem", "quote": null },
+        { "actorId": "Student", "direction": "돕는다", "systemLayer": "Microsystem", "quote": null },
+        { "actorId": "SchoolOperationCommittee", "direction": "가로막는다", "systemLayer": "Exosystem", "quote": null },
+        { "actorId": "SchoolLibrary", "direction": "돕는다", "systemLayer": "Microsystem", "quote": null },
+        { "actorId": "PublicLibrary", "direction": "돕는다", "systemLayer": "Exosystem", "quote": null },
+        { "actorId": "PublicLibrary", "direction": "돕는다", "systemLayer": "Exosystem", "quote": null },
+        { "actorId": "Principal", "direction": "돕는다", "systemLayer": "Exosystem", "quote": null }
       ],
       "actorJudgments": {},
       "translation": {
-        "problematization": {
-          "linkedCount": 0,
-          "quotes": []
-        },
-        "interessement": {
-          "linkedCount": 0,
-          "quotes": []
-        },
-        "enrolment": {
-          "linkedCount": 0,
-          "quotes": []
-        },
-        "mobilization": {
-          "linkedCount": 0,
-          "quotes": []
-        }
+        "problematization": { "linkedCount": 0, "quotes": [] },
+        "interessement": { "linkedCount": 0, "quotes": [] },
+        "enrolment": { "linkedCount": 0, "quotes": [] },
+        "mobilization": { "linkedCount": 0, "quotes": [] }
       }
     },
     {
@@ -476,79 +251,22 @@
       "employment": "정규 사서교사",
       "region": "대도시",
       "codes": [
-        {
-          "actorId": "Student",
-          "direction": "돕는다",
-          "systemLayer": "Microsystem",
-          "quote": null
-        },
-        {
-          "actorId": "SchoolLibrary",
-          "direction": "돕는다",
-          "systemLayer": "Microsystem",
-          "quote": null
-        },
-        {
-          "actorId": "Student",
-          "direction": "둘 다",
-          "systemLayer": "Microsystem",
-          "quote": null
-        },
-        {
-          "actorId": "SchoolLibrary",
-          "direction": "판단 보류",
-          "systemLayer": "Microsystem",
-          "quote": null
-        },
-        {
-          "actorId": "SubjectTeacher",
-          "direction": "둘 다",
-          "systemLayer": "Microsystem",
-          "quote": null
-        },
-        {
-          "actorId": "SubjectTeacher",
-          "direction": "판단 보류",
-          "systemLayer": "Microsystem",
-          "quote": null
-        },
-        {
-          "actorId": "SchoolOperationCommittee",
-          "direction": "돕는다",
-          "systemLayer": "Exosystem",
-          "quote": null
-        },
-        {
-          "actorId": "Principal",
-          "direction": "돕는다",
-          "systemLayer": "Exosystem",
-          "quote": null
-        },
-        {
-          "actorId": "SubjectTeacher",
-          "direction": "판단 보류",
-          "systemLayer": "Microsystem",
-          "quote": null
-        }
+        { "actorId": "Student", "direction": "돕는다", "systemLayer": "Microsystem", "quote": null },
+        { "actorId": "SchoolLibrary", "direction": "돕는다", "systemLayer": "Microsystem", "quote": null },
+        { "actorId": "Student", "direction": "둘 다", "systemLayer": "Microsystem", "quote": null },
+        { "actorId": "SchoolLibrary", "direction": "판단 보류", "systemLayer": "Microsystem", "quote": null },
+        { "actorId": "SubjectTeacher", "direction": "둘 다", "systemLayer": "Microsystem", "quote": null },
+        { "actorId": "SubjectTeacher", "direction": "판단 보류", "systemLayer": "Microsystem", "quote": null },
+        { "actorId": "SchoolOperationCommittee", "direction": "돕는다", "systemLayer": "Exosystem", "quote": null },
+        { "actorId": "Principal", "direction": "돕는다", "systemLayer": "Exosystem", "quote": null },
+        { "actorId": "SubjectTeacher", "direction": "판단 보류", "systemLayer": "Microsystem", "quote": null }
       ],
       "actorJudgments": {},
       "translation": {
-        "problematization": {
-          "linkedCount": 0,
-          "quotes": []
-        },
-        "interessement": {
-          "linkedCount": 0,
-          "quotes": []
-        },
-        "enrolment": {
-          "linkedCount": 0,
-          "quotes": []
-        },
-        "mobilization": {
-          "linkedCount": 0,
-          "quotes": []
-        }
+        "problematization": { "linkedCount": 0, "quotes": [] },
+        "interessement": { "linkedCount": 0, "quotes": [] },
+        "enrolment": { "linkedCount": 0, "quotes": [] },
+        "mobilization": { "linkedCount": 0, "quotes": [] }
       }
     }
   ]
