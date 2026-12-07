@@ -101,7 +101,9 @@
     }
 
     if (mode === 'write' && userStep === 3) renderUserMap();
-    if (mode === 'public' && publicData) renderPublicViews();
+    if (mode === 'public') {
+      refreshLivePublicResults(true);
+    }
   }
 
   // ============================================================================
@@ -712,22 +714,30 @@
   }
 
   // ============================================================================
-  // 5. 공개된 전체 연구 결과 열람 (public.json 전용)
+  // 5. 공개된 전체 연구 결과 열람 (Firebase /public_results/latest 실시간 + 내 결과 병합)
   // ============================================================================
   async function loadPublicJsonFromServer() {
-    const metaBar = document.getElementById('public-meta-bar');
+    // 1순위: Firebase Cloud Firestore (/public_results/latest) 실시간 조회
+    const fbRes = await S.FirestoreClient.fetchPublicResults();
+    if (fbRes.ok && fbRes.data) {
+      applyPublicData(fbRes.data, 'Firebase 실시간 공개 결과');
+      return;
+    }
+
+    // 2순위: 정적 public.json 폴백
     try {
       const resp = await fetch('public.json', { cache: 'no-store' });
       if (!resp.ok) throw new Error('HTTP ' + resp.status);
       const data = await resp.json();
-      applyPublicData(data);
+      applyPublicData(data, 'public.json');
     } catch (_) {
-      if (metaBar) {
-        metaBar.textContent = '아직 게시된 public.json 결과가 없습니다.';
-      }
-      document.getElementById('public-empty-state').classList.remove('hidden');
-      document.getElementById('public-content-wrap').classList.add('hidden');
+      applyPublicData({ generatedAt: null, actors: [], interviews: [] }, '');
     }
+  }
+
+  async function refreshLivePublicResults(silent = false) {
+    await loadPublicJsonFromServer();
+    if (!silent) S.showToast('Firebase에서 최신 공개 결과를 다시 불러왔습니다.');
   }
 
   function handleLocalPublicJsonUpload(event) {
@@ -736,7 +746,7 @@
     const reader = new FileReader();
     reader.onload = (e) => {
       try {
-        applyPublicData(JSON.parse(String(e.target.result || '')));
+        applyPublicData(JSON.parse(String(e.target.result || '')), '로컬 파일');
         S.showToast('public.json 파일을 불러왔습니다.');
       } catch (_) {
         S.showToast('올바른 public.json 형식이 아닙니다.');
@@ -746,35 +756,79 @@
     event.target.value = '';
   }
 
-  function applyPublicData(data) {
-    publicData = data;
+  function buildCurrentUserAsPublicEntry() {
+    const myApproved = getUserApprovedCodes();
+    if (myApproved.length === 0) return null;
+    return {
+      pseudonymId: '나 (현재 작성)',
+      schoolLevel: userDraft.schoolLevel || '중학교',
+      career: userDraft.career || '미입력',
+      employment: userDraft.employment || '미입력',
+      region: userDraft.region || '미입력',
+      codes: myApproved.map((c) => ({
+        actorId: c.actorId,
+        direction: c.direction,
+        systemLayer: c.systemLayer,
+        quote: c.quote
+      })),
+      actorJudgments: {},
+      translation: {}
+    };
+  }
+
+  function getAllCombinedInterviews() {
+    const remoteList = publicData && Array.isArray(publicData.interviews) ? publicData.interviews : [];
+    const includeMineEl = document.getElementById('pub-include-mine');
+    const includeMine = includeMineEl ? includeMineEl.checked : true;
+    const myEntry = includeMine ? buildCurrentUserAsPublicEntry() : null;
+    return myEntry ? [myEntry, ...remoteList] : [...remoteList];
+  }
+
+  function applyPublicData(data, sourceLabel = '') {
+    publicData = data || { generatedAt: null, actors: [], interviews: [] };
     const metaBar = document.getElementById('public-meta-bar');
     const emptyEl = document.getElementById('public-empty-state');
     const contentEl = document.getElementById('public-content-wrap');
-    const interviews = data && Array.isArray(data.interviews) ? data.interviews : [];
 
-    if (interviews.length === 0) {
-      if (metaBar) metaBar.textContent = data && data.note ? data.note : '현재 공개된 연구 결과가 없습니다.';
+    const remoteInterviews = Array.isArray(publicData.interviews) ? publicData.interviews : [];
+    const combined = getAllCombinedInterviews();
+
+    if (combined.length === 0) {
+      if (metaBar) {
+        metaBar.textContent =
+          (publicData && publicData.note) || '아직 Firebase에 게시된 공개 결과가 없습니다. 나의 이야기를 먼저 분석하거나 관리자가 확정한 뒤 확인해 보세요.';
+      }
       emptyEl.classList.remove('hidden');
       contentEl.classList.add('hidden');
       return;
     }
 
-    const genStr = data.generatedAt ? new Date(data.generatedAt).toLocaleString('ko-KR') : '-';
-    if (metaBar) metaBar.textContent = `공개 결과 기준 시각: ${genStr} · 공개 인터뷰 ${interviews.length}건`;
+    const genStr = publicData.generatedAt ? new Date(publicData.generatedAt).toLocaleString('ko-KR') : '방금';
+    const srcText = sourceLabel ? `[${sourceLabel}] ` : '';
+    const myCount = combined.length - remoteInterviews.length;
+    if (metaBar) {
+      metaBar.textContent = `${srcText}기준 시각: ${genStr} · 다른 참여자 공개 결과 ${remoteInterviews.length}건${
+        myCount > 0 ? ' + 나의 분석 결과 1건 함께 표시 중' : ''
+      }`;
+    }
     emptyEl.classList.add('hidden');
     contentEl.classList.remove('hidden');
     renderPublicViews();
   }
 
   function getFilteredPublicInterviews() {
-    if (!publicData || !Array.isArray(publicData.interviews)) return [];
+    const combined = getAllCombinedInterviews();
     const fSchool = document.getElementById('pub-filter-school')?.value || 'ALL';
-    return publicData.interviews.filter((it) => fSchool === 'ALL' || it.schoolLevel === fSchool);
+    return combined.filter((it) => fSchool === 'ALL' || it.schoolLevel === fSchool);
   }
 
   function getPublicActors() {
-    return publicData && Array.isArray(publicData.actors) && publicData.actors.length > 0 ? publicData.actors : baseActors;
+    const merged = new Map();
+    baseActors.forEach((a) => merged.set(a.id, a));
+    if (publicData && Array.isArray(publicData.actors)) {
+      publicData.actors.forEach((a) => merged.set(a.id, a));
+    }
+    return Array.from(merged.values());
   }
 
   function getPublicActorById(actorId) {
@@ -967,6 +1021,7 @@
     resetUserMapZoom,
     downloadAnonymousSubmissionJson,
     retryCloudAutoSave,
+    refreshLivePublicResults,
     handleLocalPublicJsonUpload,
     switchPublicTab,
     renderPublicViews,

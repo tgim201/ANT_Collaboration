@@ -1,16 +1,16 @@
 <!DOCTYPE html>
-<html lang="ko">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<!-- saved from url=(0054)https://tgim201.github.io/ANT_Collaboration/admin.html -->
+<html lang="ko"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>관리자 화면 | 학교도서관 협력수업 관계망 분석 도구</title>
-  <script src="https://d3js.org/d3.v7.min.js"></script>
-  <link rel="stylesheet" href="styles.css" />
+  <script src="./admin_files/d3.v7.min.js.다운로드"></script>
+  <link rel="stylesheet" href="./admin_files/styles.css">
 </head>
 <body>
 
   <!-- 연구자 인증코드 확인 화면 (별도 창 오접속 방지용 게이트) -->
-  <section id="admin-access-gate" class="access-gate-wrap">
+  <section id="admin-access-gate" class="access-gate-wrap hidden">
     <div class="access-gate-card">
       <h1 class="card-title" style="font-size: 1.25rem;">연구자 · 관리자 전용 화면</h1>
       <p class="card-desc">
@@ -22,10 +22,10 @@
       </div>
       <form onsubmit="submitAdminAccessCode(event)" class="form-field" style="gap: 10px;">
         <label for="admin-code-input" class="form-label">관리자 인증코드</label>
-        <input id="admin-code-input" type="password" class="text-input" placeholder="인증코드 입력 (초기값: ADMIN2026)" autocomplete="off" />
+        <input id="admin-code-input" type="password" class="text-input" placeholder="인증코드 입력 (초기값: ADMIN2026)" autocomplete="off">
         <div id="admin-code-error" class="hidden" style="color: var(--danger-color); font-size: 0.9rem; font-weight: 600;"></div>
         <div class="action-bar" style="margin-top: 6px;">
-          <a href="index.html" class="btn">일반 이용자 화면으로</a>
+          <a href="https://tgim201.github.io/ANT_Collaboration/index.html" class="btn">일반 이용자 화면으로</a>
           <button type="submit" id="btn-admin-unlock" class="btn btn-primary">관리자 화면 열기</button>
         </div>
       </form>
@@ -33,7 +33,7 @@
   </section>
 
   <!-- 실제 관리자 본문 (인증코드 확인 후 표시) -->
-  <div id="admin-app-shell" class="hidden">
+  <div id="admin-app-shell" class="">
 
   <!-- 상단 헤더 -->
   <header class="site-header no-print">
@@ -44,9 +44,9 @@
       </div>
       <div class="header-actions">
         <span id="autosave-status" style="font-size: 0.86rem; color: var(--text-muted);">자동 저장 대기</span>
-        <button type="button" id="btn-undo-header" class="btn btn-sm" onclick="undoLastChange()">되돌리기 (Ctrl+Z)</button>
+        <button type="button" id="btn-undo-header" class="btn btn-sm" onclick="undoLastChange()">되돌리기 (25)</button>
         <button type="button" class="btn btn-sm" onclick="lockAdminGate()">화면 잠금</button>
-        <a href="index.html" target="_blank" rel="noopener" class="btn btn-sm">일반 화면 열기</a>
+        <a href="https://tgim201.github.io/ANT_Collaboration/index.html" target="_blank" rel="noopener" class="btn btn-sm">일반 화면 열기</a>
       </div>
     </div>
   </header>
@@ -55,34 +55,39 @@
   <div id="save-error-banner" class="alert-banner is-danger hidden" role="alert"></div>
 
   <!-- 백업 권장 알림 배너 (7일 경과 또는 변경 다수 시 표시) -->
-  <div id="backup-alert-banner" class="alert-banner hidden no-print" role="status">
-    <span id="backup-alert-text"></span>
+  <div id="backup-alert-banner" class="alert-banner no-print" role="status">
+    <span id="backup-alert-text">마지막 백업 이후 변경이 32건 쌓였습니다. 파일로 백업해 주세요.</span>
     <button type="button" class="btn btn-sm" onclick="switchAdminTab('export')">지금 백업하기</button>
   </div>
 
   <!-- 로컬 저장 안내 -->
   <div class="storage-notice-bar no-print">
     인터뷰 원문은 이 브라우저에만 저장되며 외부 서버나 저장소로 전송되지 않습니다.
-    <span id="header-last-backup" style="margin-left: 8px; font-weight: 600;"></span>
+    <span id="header-last-backup" style="margin-left: 8px; font-weight: 600;">마지막 백업: 2026. 12. 7. 오후 5:34:06</span>
   </div>
 
   <!-- 관리자 작업 탭 -->
   <nav class="nav-wrap no-print" aria-label="관리자 메뉴">
     <div class="nav-tabs">
-      <button type="button" id="admin-tab-list" class="nav-btn active" onclick="switchAdminTab('list')">1. 인터뷰 목록</button>
+      <button type="button" id="admin-tab-list" class="nav-btn" onclick="switchAdminTab('list')">1. 인터뷰 목록</button>
       <button type="button" id="admin-tab-edit" class="nav-btn" onclick="switchAdminTab('edit')">2. 작성 · 익명화</button>
       <button type="button" id="admin-tab-review" class="nav-btn" onclick="switchAdminTab('review')">3. 문장 검토</button>
       <button type="button" id="admin-tab-tools" class="nav-btn" onclick="switchAdminTab('tools')">4. 사전 · 코드북 · 이력</button>
       <button type="button" id="admin-tab-results" class="nav-btn" onclick="switchAdminTab('results')">5. 결과 · 비교</button>
-      <button type="button" id="admin-tab-export" class="nav-btn" onclick="switchAdminTab('export')">6. 백업 · 공개 내보내기</button>
+      <button type="button" id="admin-tab-export" class="nav-btn active" onclick="switchAdminTab('export')">6. 백업 · 공개 내보내기</button>
     </div>
   </nav>
 
   <main class="main-container">
 
     <!-- 현재 작업 중인 인터뷰 요약 바 -->
-    <div id="active-interview-bar" class="subtle-box hidden no-print" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;">
-      <div id="active-interview-info"></div>
+    <div id="active-interview-bar" class="subtle-box no-print" style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;">
+      <div id="active-interview-info">
+      <strong>현재 작업 인터뷰: T06</strong>
+      (중학교 · 기간제 사서교사) ·
+      익명화 확인: <strong>완료</strong> ·
+      검토 진행률: <strong>86%</strong> (6/7)
+    </div>
       <div class="btn-group">
         <label for="quick-status-select" style="font-size: 0.88rem; font-weight: 600;">상태:</label>
         <select id="quick-status-select" class="select-input" style="width: auto; padding: 5px 10px; font-size: 0.9rem;" onchange="changeActiveInterviewStatus(this.value)">
@@ -97,13 +102,13 @@
     <!-- =====================================================
          1. 인터뷰 목록 (추가 · 수정 · 복제 · 삭제 · 휴지통 · 다중 txt)
     ====================================================== -->
-    <section id="admin-panel-list">
+    <section id="admin-panel-list" class="hidden">
       <!-- Firebase (ant-school-9fcaa) 일반 이용자 익명 응답 수신함 -->
       <div class="card" style="background: #f8fafc;">
         <div class="action-bar" style="margin-top: 0; margin-bottom: 10px;">
           <div>
             <h2 class="card-title" style="font-size: 1.04rem;">Firebase 익명 응답 수신함 (Cloud Firestore: <span id="fb-project-label">ant-school-9fcaa</span>)</h2>
-            <p id="fb-inbox-status" class="card-desc" style="margin-bottom: 0;">일반 이용자가 작성·분석한 익명 응답이 이곳으로 자동 저장됩니다. 불러오기를 눌러 관리자 목록에 수합하세요.</p>
+            <p id="fb-inbox-status" class="card-desc" style="margin-bottom: 0;">읽기 권한이 보호되어 있습니다. 아래 [Firebase 관리자 로그인 설정]에서 관리자 계정으로 로그인한 뒤 불러오세요.</p>
           </div>
           <div class="btn-group">
             <button type="button" id="btn-fb-sync" class="btn btn-primary btn-sm" onclick="syncSubmissionsFromFirestore()">Firebase에서 익명 응답 불러오기</button>
@@ -119,15 +124,15 @@
             <div class="form-grid" style="margin-bottom: 10px;">
               <div class="form-field">
                 <label for="fb-admin-apikey" class="form-label">웹 API 키 (apiKey)</label>
-                <input id="fb-admin-apikey" type="text" class="text-input" placeholder="AIzaSy... (firebase-config.js 또는 여기 입력)" />
+                <input id="fb-admin-apikey" type="text" class="text-input" placeholder="AIzaSy... (firebase-config.js 또는 여기 입력)">
               </div>
               <div class="form-field">
                 <label for="fb-admin-email" class="form-label">관리자 이메일</label>
-                <input id="fb-admin-email" type="email" class="text-input" placeholder="admin@example.com" />
+                <input id="fb-admin-email" type="email" class="text-input" placeholder="admin@example.com">
               </div>
               <div class="form-field">
                 <label for="fb-admin-password" class="form-label">관리자 비밀번호</label>
-                <input id="fb-admin-password" type="password" class="text-input" placeholder="비밀번호" />
+                <input id="fb-admin-password" type="password" class="text-input" placeholder="비밀번호">
               </div>
             </div>
             <div class="btn-group">
@@ -145,8 +150,8 @@
             <p class="card-desc" style="margin-bottom: 0;">오프라인 면담 원문을 직접 입력하거나 txt 파일·이용자 익명 응답(json)을 한 번에 불러올 수 있습니다.</p>
           </div>
           <div class="btn-group">
-            <input id="multi-txt-input" type="file" accept=".txt,text/plain" multiple class="hidden" onchange="handleMultiTxtUpload(event)" />
-            <input id="user-sub-json-input" type="file" accept=".json,application/json" multiple class="hidden" onchange="handleUserSubmissionsUpload(event)" />
+            <input id="multi-txt-input" type="file" accept=".txt,text/plain" multiple="" class="hidden" onchange="handleMultiTxtUpload(event)">
+            <input id="user-sub-json-input" type="file" accept=".json,application/json" multiple="" class="hidden" onchange="handleUserSubmissionsUpload(event)">
             <button type="button" class="btn btn-sm" onclick="document.getElementById('multi-txt-input').click()">오프라인 txt 여러 개 불러오기</button>
             <button type="button" class="btn btn-sm" onclick="document.getElementById('user-sub-json-input').click()">이용자 익명 응답(.json) 가져오기</button>
             <button type="button" class="btn btn-primary" onclick="createNewInterview()">오프라인 인터뷰 직접 입력</button>
@@ -157,7 +162,7 @@
         <div class="form-grid">
           <div class="form-field">
             <label for="list-search" class="form-label">검색 (가명 ID, 메모, 원문)</label>
-            <input id="list-search" type="text" class="text-input" placeholder="검색어 입력" oninput="renderInterviewList()" />
+            <input id="list-search" type="text" class="text-input" placeholder="검색어 입력" oninput="renderInterviewList()">
           </div>
           <div class="form-field">
             <label for="list-filter-status" class="form-label">상태 필터</label>
@@ -201,11 +206,197 @@
         </div>
 
         <div class="filter-tabs">
-          <button type="button" id="trash-tab-active" class="tab-pill active" onclick="setTrashView(false)">보관 중인 인터뷰 (<span id="count-active-interviews">0</span>)</button>
+          <button type="button" id="trash-tab-active" class="tab-pill active" onclick="setTrashView(false)">보관 중인 인터뷰 (<span id="count-active-interviews">6</span>)</button>
           <button type="button" id="trash-tab-deleted" class="tab-pill" onclick="setTrashView(true)">휴지통 (<span id="count-trash-interviews">0</span>)</button>
         </div>
 
-        <div id="interview-list-wrap" class="table-scroll"></div>
+        <div id="interview-list-wrap" class="table-scroll">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>가명 ID</th>
+            <th>상태</th>
+            <th>학교급 / 속성</th>
+            <th>면담일</th>
+            <th>동의 · 익명화</th>
+            <th>검토 진행률</th>
+            <th>메모</th>
+            <th>작업</th>
+          </tr>
+        </thead>
+        <tbody>
+          
+                <tr>
+                  <td><strong>T06</strong></td>
+                  <td><span class="badge badge-approved">확정</span></td>
+                  <td>
+                    중학교<br>
+                    <span style="font-size: 0.82rem; color: var(--text-muted);">기간제 사서교사 · 5~10년 · 중소도시</span>
+                  </td>
+                  <td>2026-12-07</td>
+                  <td style="font-size: 0.84rem;">
+                    참여동의: <strong>예</strong><br>
+                    인용공개: <strong>예</strong><br>
+                    익명확인: <strong>완료</strong>
+                  </td>
+                  <td>
+                    <div style="font-size: 0.84rem; margin-bottom: 4px;">
+                      86% (승인 5 / 전체 7)
+                    </div>
+                    <div class="progress-track"><div class="progress-fill" style="width: 86%;"></div></div>
+                  </td>
+                  <td style="max-width: 190px; word-break: break-word;">불러온 파일: 중학교 기간제 사서교사라 2월마다 다음 해를 알 수 없어요. 작.txt</td>
+                  <td style="white-space: nowrap;">
+                  <button type="button" class="btn btn-sm" onclick="openInterview('intv-1796632021240-vquiz', 'edit')">수정</button>
+                  <button type="button" class="btn btn-sm" onclick="openInterview('intv-1796632021240-vquiz', 'review')">검토</button>
+                  <button type="button" class="btn btn-sm" onclick="duplicateInterview('intv-1796632021240-vquiz')">복제</button>
+                  <button type="button" class="btn btn-sm btn-danger" onclick="moveToTrash('intv-1796632021240-vquiz')">삭제</button>
+                </td>
+                </tr>
+              
+                <tr>
+                  <td><strong>T01</strong></td>
+                  <td><span class="badge badge-approved">확정</span></td>
+                  <td>
+                    초등학교<br>
+                    <span style="font-size: 0.82rem; color: var(--text-muted);">정규 사서교사 · 5~10년 · 대도시</span>
+                  </td>
+                  <td>2026-12-07</td>
+                  <td style="font-size: 0.84rem;">
+                    참여동의: <strong>예</strong><br>
+                    인용공개: <strong>예</strong><br>
+                    익명확인: <strong>완료</strong>
+                  </td>
+                  <td>
+                    <div style="font-size: 0.84rem; margin-bottom: 4px;">
+                      100% (승인 9 / 전체 9)
+                    </div>
+                    <div class="progress-track"><div class="progress-fill" style="width: 100%;"></div></div>
+                  </td>
+                  <td style="max-width: 190px; word-break: break-word;">Firebase 온라인 익명 응답 (분석 완료)</td>
+                  <td style="white-space: nowrap;">
+                  <button type="button" class="btn btn-sm" onclick="openInterview('intv-1796631539400-lp4ey', 'edit')">수정</button>
+                  <button type="button" class="btn btn-sm" onclick="openInterview('intv-1796631539400-lp4ey', 'review')">검토</button>
+                  <button type="button" class="btn btn-sm" onclick="duplicateInterview('intv-1796631539400-lp4ey')">복제</button>
+                  <button type="button" class="btn btn-sm btn-danger" onclick="moveToTrash('intv-1796631539400-lp4ey')">삭제</button>
+                </td>
+                </tr>
+              
+                <tr>
+                  <td><strong>T05</strong></td>
+                  <td><span class="badge badge-approved">확정</span></td>
+                  <td>
+                    초등학교<br>
+                    <span style="font-size: 0.82rem; color: var(--text-muted);">정규 사서교사 · 5년 미만 · 중소도시</span>
+                  </td>
+                  <td>2026-12-07</td>
+                  <td style="font-size: 0.84rem;">
+                    참여동의: <strong>예</strong><br>
+                    인용공개: <strong>예</strong><br>
+                    익명확인: <strong>완료</strong>
+                  </td>
+                  <td>
+                    <div style="font-size: 0.84rem; margin-bottom: 4px;">
+                      83% (승인 5 / 전체 6, 확인필요 1)
+                    </div>
+                    <div class="progress-track"><div class="progress-fill" style="width: 83%;"></div></div>
+                  </td>
+                  <td style="max-width: 190px; word-break: break-word;">불러온 파일: 처음 몇 년은 저 혼자 독서행사를 하는 사람이었어요. 달라진 건.txt</td>
+                  <td style="white-space: nowrap;">
+                  <button type="button" class="btn btn-sm" onclick="openInterview('intv-1796632021240-cqxdy', 'edit')">수정</button>
+                  <button type="button" class="btn btn-sm" onclick="openInterview('intv-1796632021240-cqxdy', 'review')">검토</button>
+                  <button type="button" class="btn btn-sm" onclick="duplicateInterview('intv-1796632021240-cqxdy')">복제</button>
+                  <button type="button" class="btn btn-sm btn-danger" onclick="moveToTrash('intv-1796632021240-cqxdy')">삭제</button>
+                </td>
+                </tr>
+              
+                <tr>
+                  <td><strong>T04</strong></td>
+                  <td><span class="badge badge-approved">확정</span></td>
+                  <td>
+                    초등학교<br>
+                    <span style="font-size: 0.82rem; color: var(--text-muted);">정규 사서교사 · 5~10년 · 대도시</span>
+                  </td>
+                  <td>2026-12-07</td>
+                  <td style="font-size: 0.84rem;">
+                    참여동의: <strong>예</strong><br>
+                    인용공개: <strong>예</strong><br>
+                    익명확인: <strong>완료</strong>
+                  </td>
+                  <td>
+                    <div style="font-size: 0.84rem; margin-bottom: 4px;">
+                      100% (승인 4 / 전체 4)
+                    </div>
+                    <div class="progress-track"><div class="progress-fill" style="width: 100%;"></div></div>
+                  </td>
+                  <td style="max-width: 190px; word-break: break-word;">불러온 파일: 우리 학교는 48학급인데 사서교사는 저 한 명이에요. 대출 반납.txt</td>
+                  <td style="white-space: nowrap;">
+                  <button type="button" class="btn btn-sm" onclick="openInterview('intv-1796632021240-fy87r', 'edit')">수정</button>
+                  <button type="button" class="btn btn-sm" onclick="openInterview('intv-1796632021240-fy87r', 'review')">검토</button>
+                  <button type="button" class="btn btn-sm" onclick="duplicateInterview('intv-1796632021240-fy87r')">복제</button>
+                  <button type="button" class="btn btn-sm btn-danger" onclick="moveToTrash('intv-1796632021240-fy87r')">삭제</button>
+                </td>
+                </tr>
+              
+                <tr>
+                  <td><strong>T03</strong></td>
+                  <td><span class="badge badge-approved">확정</span></td>
+                  <td>
+                    초등학교<br>
+                    <span style="font-size: 0.82rem; color: var(--text-muted);">정규 사서교사 · 5년 미만 · 읍·면/농산어촌</span>
+                  </td>
+                  <td>2026-12-07</td>
+                  <td style="font-size: 0.84rem;">
+                    참여동의: <strong>예</strong><br>
+                    인용공개: <strong>예</strong><br>
+                    익명확인: <strong>완료</strong>
+                  </td>
+                  <td>
+                    <div style="font-size: 0.84rem; margin-bottom: 4px;">
+                      100% (승인 9 / 전체 9)
+                    </div>
+                    <div class="progress-track"><div class="progress-fill" style="width: 100%;"></div></div>
+                  </td>
+                  <td style="max-width: 190px; word-break: break-word;">불러온 파일: 올해 3월에 처음 발령받았어요. 학교에 사서교사가 처음이라 도서.txt</td>
+                  <td style="white-space: nowrap;">
+                  <button type="button" class="btn btn-sm" onclick="openInterview('intv-1796632021239-wg42h', 'edit')">수정</button>
+                  <button type="button" class="btn btn-sm" onclick="openInterview('intv-1796632021239-wg42h', 'review')">검토</button>
+                  <button type="button" class="btn btn-sm" onclick="duplicateInterview('intv-1796632021239-wg42h')">복제</button>
+                  <button type="button" class="btn btn-sm btn-danger" onclick="moveToTrash('intv-1796632021239-wg42h')">삭제</button>
+                </td>
+                </tr>
+              
+                <tr>
+                  <td><strong>T07</strong></td>
+                  <td><span class="badge badge-approved">확정</span></td>
+                  <td>
+                    고등학교<br>
+                    <span style="font-size: 0.82rem; color: var(--text-muted);">정규 사서교사 · 10~20년 · 중소도시</span>
+                  </td>
+                  <td>2026-12-07</td>
+                  <td style="font-size: 0.84rem;">
+                    참여동의: <strong>예</strong><br>
+                    인용공개: <strong>예</strong><br>
+                    익명확인: <strong>완료</strong>
+                  </td>
+                  <td>
+                    <div style="font-size: 0.84rem; margin-bottom: 4px;">
+                      100% (승인 10 / 전체 10)
+                    </div>
+                    <div class="progress-track"><div class="progress-fill" style="width: 100%;"></div></div>
+                  </td>
+                  <td style="max-width: 190px; word-break: break-word;">불러온 파일: 고교학점제가 되면서 선택과목이 많아지고 선생님 한 분이 두세 과.txt</td>
+                  <td style="white-space: nowrap;">
+                  <button type="button" class="btn btn-sm" onclick="openInterview('intv-1796632021241-map6p', 'edit')">수정</button>
+                  <button type="button" class="btn btn-sm" onclick="openInterview('intv-1796632021241-map6p', 'review')">검토</button>
+                  <button type="button" class="btn btn-sm" onclick="duplicateInterview('intv-1796632021241-map6p')">복제</button>
+                  <button type="button" class="btn btn-sm btn-danger" onclick="moveToTrash('intv-1796632021241-map6p')">삭제</button>
+                </td>
+                </tr>
+              
+        </tbody>
+      </table>
+    </div>
       </div>
     </section>
 
@@ -220,7 +411,7 @@
         <div class="form-grid">
           <div class="form-field">
             <label for="edit-pseudonym" class="form-label">가명 ID (자동 부여)</label>
-            <input id="edit-pseudonym" type="text" class="text-input" oninput="onEditFieldChange('pseudonymId', this.value)" />
+            <input id="edit-pseudonym" type="text" class="text-input" oninput="onEditFieldChange('pseudonymId', this.value)">
           </div>
           <div class="form-field">
             <label for="edit-school" class="form-label">학교급</label>
@@ -265,24 +456,24 @@
           </div>
           <div class="form-field">
             <label for="edit-date" class="form-label">면담일</label>
-            <input id="edit-date" type="date" class="text-input" onchange="onEditFieldChange('interviewDate', this.value)" />
+            <input id="edit-date" type="date" class="text-input" onchange="onEditFieldChange('interviewDate', this.value)">
           </div>
         </div>
 
         <div class="checkbox-row">
           <label class="checkbox-label">
-            <input id="edit-consent-research" type="checkbox" onchange="onEditFieldChange('consentResearch', this.checked)" />
+            <input id="edit-consent-research" type="checkbox" onchange="onEditFieldChange('consentResearch', this.checked)">
             <span>연구 참여 동의함</span>
           </label>
           <label class="checkbox-label">
-            <input id="edit-consent-quote" type="checkbox" onchange="onEditFieldChange('consentQuote', this.checked)" />
+            <input id="edit-consent-quote" type="checkbox" onchange="onEditFieldChange('consentQuote', this.checked)">
             <span>인용 공개 동의함</span>
           </label>
         </div>
 
         <div class="form-field" style="margin-bottom: 14px;">
           <label for="edit-memo" class="form-label">인터뷰 메모</label>
-          <input id="edit-memo" type="text" class="text-input" placeholder="면담 상황, 특이사항 등 메모" oninput="onEditFieldChange('memo', this.value)" />
+          <input id="edit-memo" type="text" class="text-input" placeholder="면담 상황, 특이사항 등 메모" oninput="onEditFieldChange('memo', this.value)">
         </div>
 
         <div class="form-field" style="margin-bottom: 12px;">
@@ -294,12 +485,12 @@
         <div class="subtle-box">
           <div class="form-label" style="margin-bottom: 8px;">직접 선택해 가리기 / 일괄 바꾸기</div>
           <div class="btn-group" style="margin-bottom: 10px;">
-            <input id="mask-selection-replacement" type="text" class="text-input" style="max-width: 220px;" value="[가림]" placeholder="가릴 대체 문구" />
+            <input id="mask-selection-replacement" type="text" class="text-input" style="max-width: 220px;" value="[가림]" placeholder="가릴 대체 문구">
             <button type="button" class="btn btn-sm" onclick="maskSelectedTranscriptRange()">원문에서 드래그 선택한 부분 가리기</button>
           </div>
           <div class="btn-group">
-            <input id="anon-find-text" type="text" class="text-input" style="max-width: 220px;" placeholder="찾을 실명·학교명" />
-            <input id="anon-replace-text" type="text" class="text-input" style="max-width: 220px;" placeholder="바꿀 표현 (예: [학교명1])" />
+            <input id="anon-find-text" type="text" class="text-input" style="max-width: 220px;" placeholder="찾을 실명·학교명">
+            <input id="anon-replace-text" type="text" class="text-input" style="max-width: 220px;" placeholder="바꿀 표현 (예: [학교명1])">
             <button type="button" class="btn btn-sm" onclick="replaceAllInTranscript()">일괄 바꾸기</button>
           </div>
         </div>
@@ -322,7 +513,7 @@
         <!-- 익명화 확인 게이트 -->
         <div class="checkbox-row" style="background: var(--review-bg); border-color: var(--review-border);">
           <label class="checkbox-label" style="color: var(--review-color);">
-            <input id="edit-anonymized-checked" type="checkbox" onchange="onAnonymizedCheckChange(this.checked)" />
+            <input id="edit-anonymized-checked" type="checkbox" onchange="onAnonymizedCheckChange(this.checked)">
             <span>[필수 확인] 원문 전체를 직접 확인했으며, 실명·학교명·지역명·연락처 등 식별 정보를 모두 익명화했습니다.</span>
           </label>
         </div>
@@ -426,7 +617,7 @@
               </div>
               <div class="form-field">
                 <label for="dict-add-terms" class="form-label">키워드 및 동의어 (쉼표 구분)</label>
-                <input id="dict-add-terms" type="text" class="text-input" placeholder="예: 전문적 학습공동체, 전학공" />
+                <input id="dict-add-terms" type="text" class="text-input" placeholder="예: 전문적 학습공동체, 전학공">
               </div>
             </div>
             <div class="btn-group">
@@ -451,26 +642,26 @@
               </div>
               <div class="form-field">
                 <label for="cb-name" class="form-label">코드 이름</label>
-                <input id="cb-name" type="text" class="text-input" placeholder="예: 전문적 학습공동체" />
+                <input id="cb-name" type="text" class="text-input" placeholder="예: 전문적 학습공동체">
               </div>
             </div>
             <div class="form-field" style="margin-bottom: 8px;">
               <label for="cb-def" class="form-label">정의</label>
-              <input id="cb-def" type="text" class="text-input" placeholder="코드의 핵심 의미" />
+              <input id="cb-def" type="text" class="text-input" placeholder="코드의 핵심 의미">
             </div>
             <div class="form-grid" style="margin-bottom: 8px;">
               <div class="form-field">
                 <label for="cb-inc" class="form-label">포함 기준</label>
-                <input id="cb-inc" type="text" class="text-input" placeholder="어떤 맥락일 때 이 코드를 붙이는가" />
+                <input id="cb-inc" type="text" class="text-input" placeholder="어떤 맥락일 때 이 코드를 붙이는가">
               </div>
               <div class="form-field">
                 <label for="cb-exc" class="form-label">제외 기준</label>
-                <input id="cb-exc" type="text" class="text-input" placeholder="비슷하지만 제외해야 하는 경우" />
+                <input id="cb-exc" type="text" class="text-input" placeholder="비슷하지만 제외해야 하는 경우">
               </div>
             </div>
             <div class="form-field" style="margin-bottom: 10px;">
               <label for="cb-example" class="form-label">예시 문장</label>
-              <input id="cb-example" type="text" class="text-input" placeholder="대표적인 예시 인용문" />
+              <input id="cb-example" type="text" class="text-input" placeholder="대표적인 예시 인용문">
             </div>
             <button type="button" class="btn btn-primary btn-sm" onclick="addCodebookEntry()">코드북 항목 추가</button>
           </div>
@@ -495,7 +686,7 @@
             <div class="form-grid">
               <div class="form-field">
                 <label for="new-actor-name" class="form-label">새 행위자 이름</label>
-                <input id="new-actor-name" type="text" class="text-input" placeholder="예: 방과후 독서동아리" />
+                <input id="new-actor-name" type="text" class="text-input" placeholder="예: 방과후 독서동아리">
               </div>
               <div class="form-field">
                 <label for="new-actor-type" class="form-label">유형</label>
@@ -517,7 +708,7 @@
             </div>
             <div class="form-field" style="margin-bottom: 10px;">
               <label for="new-actor-desc" class="form-label">설명</label>
-              <input id="new-actor-desc" type="text" class="text-input" placeholder="행위자 설명" />
+              <input id="new-actor-desc" type="text" class="text-input" placeholder="행위자 설명">
             </div>
             <button type="button" class="btn btn-primary btn-sm" onclick="addCustomActor()">행위자 추가</button>
           </div>
@@ -527,7 +718,7 @@
           <div class="subtle-box" style="margin-bottom: 18px;">
             <p style="margin: 0 0 8px; font-size: 0.9rem;">이 브라우저에서 관리자 창을 열 때 사용하는 확인 코드를 바꿀 수 있습니다. (초기값: ADMIN2026)</p>
             <div class="btn-group">
-              <input id="change-access-code-input" type="text" class="text-input" style="max-width: 240px;" placeholder="새 확인 코드 (4자 이상)" />
+              <input id="change-access-code-input" type="text" class="text-input" style="max-width: 240px;" placeholder="새 확인 코드 (4자 이상)">
               <button type="button" class="btn btn-sm" onclick="updateAdminAccessCode()">확인 코드 변경</button>
             </div>
           </div>
@@ -562,7 +753,7 @@
             <div class="map-canvas-box">
               <div class="map-toolbar">
                 <label class="checkbox-label" style="font-size: 0.9rem;">
-                  <input type="checkbox" id="toggle-show-all-actors" onchange="toggleShowAllActors(this.checked)" />
+                  <input type="checkbox" id="toggle-show-all-actors" onchange="toggleShowAllActors(this.checked)">
                   <span>전체 보기 (인터뷰에 나오지 않은 행위자 포함)</span>
                 </label>
                 <button type="button" class="btn btn-sm" onclick="resetAdminMapZoom()">화면 맞춤</button>
@@ -641,15 +832,19 @@
     <!-- =====================================================
          6. 백업과 복원 · 공개용(public.json) 내보내기
     ====================================================== -->
-    <section id="admin-panel-export" class="hidden">
+    <section id="admin-panel-export" class="">
       <!-- 4단계: 백업과 복원 -->
       <div class="card">
         <h2 class="card-title">전체 작업 백업 및 복원 (JSON) · 코드 목록 CSV</h2>
-        <div id="backup-status-box" class="subtle-box"></div>
+        <div id="backup-status-box" class="subtle-box">
+        <div><strong>마지막 백업 일시:</strong> 2026. 12. 7. 오후 5:34:06</div>
+        <div><strong>마지막 백업 이후 변경 횟수:</strong> 32건</div>
+        <div><strong>현재 브라우저 보관 데이터:</strong> 인터뷰 6건 (휴지통 0건), 사전 24건, 코드북 4건</div>
+      </div>
 
         <div class="btn-group" style="margin-bottom: 16px;">
           <button type="button" class="btn btn-primary" onclick="exportFullBackupJSON()">전체 작업 JSON 내보내기</button>
-          <input id="backup-import-input" type="file" accept=".json,application/json" class="hidden" onchange="previewBackupJSONImport(event)" />
+          <input id="backup-import-input" type="file" accept=".json,application/json" class="hidden" onchange="previewBackupJSONImport(event)">
           <button type="button" class="btn" onclick="document.getElementById('backup-import-input').click()">JSON 백업 불러오기</button>
           <button type="button" class="btn" onclick="exportApprovedCodesCSV('current')">현재 인터뷰 코드 CSV (UTF-8 BOM)</button>
           <button type="button" class="btn" onclick="exportApprovedCodesCSV('all')">전체 인터뷰 코드 CSV (UTF-8 BOM)</button>
@@ -661,15 +856,15 @@
           <div id="backup-import-summary" style="margin-bottom: 12px;"></div>
           <div class="checkbox-row">
             <label class="checkbox-label">
-              <input type="radio" name="import-mode" value="merge" checked />
+              <input type="radio" name="import-mode" value="merge" checked="">
               <span>합치기 (기존 기록 유지 + 새 항목 추가, 중복 ID는 기존 유지)</span>
             </label>
             <label class="checkbox-label">
-              <input type="radio" name="import-mode" value="merge_update" />
+              <input type="radio" name="import-mode" value="merge_update">
               <span>합치기 (중복 ID는 백업 파일 내용으로 갱신)</span>
             </label>
             <label class="checkbox-label">
-              <input type="radio" name="import-mode" value="overwrite" />
+              <input type="radio" name="import-mode" value="overwrite">
               <span>덮어쓰기 (현재 브라우저 데이터를 모두 교체)</span>
             </label>
           </div>
@@ -690,27 +885,584 @@
 
         <div class="checkbox-row">
           <label class="checkbox-label">
-            <input id="pub-opt-hide-details" type="checkbox" onchange="renderPublicExportPreview()" />
+            <input id="pub-opt-hide-details" type="checkbox" onchange="renderPublicExportPreview()">
             <span>신원 추정 방지를 위해 세부 속성(경력·지역 규모)을 공개 파일에서 숨기기</span>
           </label>
         </div>
 
         <!-- 재식별 위험 경고 영역 -->
-        <div id="public-reid-warning" class="notice-box is-danger hidden"></div>
+        <div id="public-reid-warning" class="notice-box is-danger"><strong>신원 추정(재식별) 위험 경고:</strong><ul style="margin:6px 0 0; padding-left:18px;"><li>속성 조합이 2명 이하인 경우가 있습니다: 고등학교 / 10~20년 / 정규 사서교사 / 중소도시 (1명), 중학교 / 5~10년 / 기간제 사서교사 / 중소도시 (1명), 초등학교 / 5년 미만 / 정규 사서교사 / 중소도시 (1명), 초등학교 / 5~10년 / 정규 사서교사 / 대도시 (2명), 초등학교 / 5년 미만 / 정규 사서교사 / 읍·면/농산어촌 (1명). 위 [세부 속성 숨기기]를 체크하거나 공개 범위를 조정해 주세요.</li></ul></div>
 
         <!-- 포함 / 제외 인터뷰 요약 -->
-        <div id="public-eligibility-summary" class="subtle-box"></div>
+        <div id="public-eligibility-summary" class="subtle-box">
+      <div><strong>공개 대상 인터뷰:</strong> 6건 (T07, T06, T05, T04, T03, T01)</div>
+      <div>제외된 인터뷰 없음</div>
+    </div>
 
         <!-- 공개될 인용문 미리보기 -->
         <div style="margin-bottom: 14px;">
           <div class="form-label" style="margin-bottom: 6px;">공개 파일에 포함될 인용문 미리보기</div>
-          <div id="public-quotes-preview"></div>
+          <div id="public-quotes-preview"><div class="empty-suggestion">공개될 인용문이 없습니다. (인용 공개 동의 및 문장 검토에서 '공개용 인용문으로 선택'이 체크된 승인 코드만 포함됩니다.)</div></div>
         </div>
 
         <!-- 생성될 public.json 원문 그대로 미리보기 -->
         <div style="margin-bottom: 14px;">
           <div class="form-label" style="margin-bottom: 6px;">생성될 public.json 내용 미리보기</div>
-          <pre id="public-json-preview" class="json-preview"></pre>
+          <pre id="public-json-preview" class="json-preview">{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-07T08:51:08.897Z",
+  "privacyNote": "이 파일에는 인터뷰 원문 전체가 포함되지 않으며, 확정·익명화·동의가 확인된 집계 및 선별 인용문만 담겨 있습니다.",
+  "actors": [
+    {
+      "id": "TeacherLibrarian",
+      "label": "사서교사",
+      "actantType": "HumanActor",
+      "defaultLayer": "Microsystem",
+      "description": "생태체계의 기준 인물. 학교도서관 운영과 독서·정보활용·협력수업을 이끄는 주체"
+    },
+    {
+      "id": "SubjectTeacher",
+      "label": "교과교사",
+      "actantType": "HumanActor",
+      "defaultLayer": "Microsystem",
+      "description": "교과 교육과정을 담당하며 사서교사와 협동 수업을 설계·실행하는 교사"
+    },
+    {
+      "id": "Student",
+      "label": "학생",
+      "actantType": "HumanActor",
+      "defaultLayer": "Microsystem",
+      "description": "도서관 협력수업에 참여하며 자료 탐색과 탐구 활동을 수행하는 학습자"
+    },
+    {
+      "id": "SchoolLibrary",
+      "label": "학교도서관",
+      "actantType": "NonHumanActor",
+      "defaultLayer": "Microsystem",
+      "description": "실물 장서, 전자자료, 학습 공간을 제공하는 물리적·정보적 환경"
+    },
+    {
+      "id": "PerformanceAssessment",
+      "label": "수행평가",
+      "actantType": "NonHumanActor",
+      "defaultLayer": "Microsystem",
+      "description": "탐구 과정과 결과물을 평가하는 도구이자 수업 설계와 직결되는 평가 장치"
+    },
+    {
+      "id": "PLC",
+      "label": "전문적 학습공동체",
+      "actantType": "HumanActor",
+      "defaultLayer": "Mesosystem",
+      "description": "사서교사와 교과교사가 동료 연구자로 모여 수업을 공동 연구하는 교내 학습 조직"
+    },
+    {
+      "id": "GradeLevelCouncil",
+      "label": "학년협의회",
+      "actantType": "HumanActor",
+      "defaultLayer": "Mesosystem",
+      "description": "같은 학년 교사들과 사서교사가 학사 일정과 수업 진도를 조율하는 회의체"
+    },
+    {
+      "id": "TimetableHours",
+      "label": "시간표·수업시수",
+      "actantType": "NonHumanActor",
+      "defaultLayer": "Mesosystem",
+      "description": "협력수업 배정, 공동 협의 시간 확보, 시수 인정에 직접 작용하는 시간 구조"
+    },
+    {
+      "id": "StudentHome",
+      "label": "학생 가정·학부모",
+      "actantType": "HumanActor",
+      "defaultLayer": "Mesosystem",
+      "description": "가정 독서 환경, 명예사서 활동, 학부모 인식을 매개로 학교와 연결되는 영역"
+    },
+    {
+      "id": "Principal",
+      "label": "학교장",
+      "actantType": "HumanActor",
+      "defaultLayer": "Exosystem",
+      "description": "교육과정 반영, 시수 인정, 예산 집행을 승인하는 학교 관리자 (맥락에 따라 층위 변경 가능)"
+    },
+    {
+      "id": "SchoolOperationCommittee",
+      "label": "학교운영위원회",
+      "actantType": "HumanActor",
+      "defaultLayer": "Exosystem",
+      "description": "학교 전체 예산 배분과 학사 운영 방침을 심의·의결하는 기구"
+    },
+    {
+      "id": "EmploymentType",
+      "label": "고용 형태(정규/기간제)",
+      "actantType": "NonHumanActor",
+      "defaultLayer": "Exosystem",
+      "description": "정규직·기간제 등 고용 안정성과 업무 권한·지속성에 영향을 주는 조건"
+    },
+    {
+      "id": "PublicLibrary",
+      "label": "공공도서관",
+      "actantType": "NonHumanActor",
+      "defaultLayer": "Exosystem",
+      "description": "상호대차, 단체 대출, 독서 프로그램 등을 연계 지원하는 지역 도서관"
+    },
+    {
+      "id": "NationalCurriculum",
+      "label": "국가 교육과정",
+      "actantType": "NonHumanActor",
+      "defaultLayer": "Macrosystem",
+      "description": "탐구 학습, 융합 수업, 디지털 소양 등을 규정하는 국가 교육 지침"
+    },
+    {
+      "id": "HighSchoolCreditSystem",
+      "label": "고교학점제",
+      "actantType": "NonHumanActor",
+      "defaultLayer": "Macrosystem",
+      "description": "학생 과목 선택과 공강 시간 활용, 탐구 과목 운영을 좌우하는 고교 제도"
+    },
+    {
+      "id": "CollegeEntrancePreoccupation",
+      "label": "입시 중심 분위기",
+      "actantType": "NonHumanActor",
+      "defaultLayer": "Macrosystem",
+      "description": "지필평가 점수와 대입 진학 결과를 최우선시하는 교육 풍토"
+    },
+    {
+      "id": "DigitalTransformation",
+      "label": "디지털 전환",
+      "actantType": "NonHumanActor",
+      "defaultLayer": "Chronosystem",
+      "description": "클라우드, 에듀테크 등 디지털 기반으로 정보·학습 환경이 바뀌는 흐름"
+    },
+    {
+      "id": "GenerativeAI",
+      "label": "생성형 AI",
+      "actantType": "NonHumanActor",
+      "defaultLayer": "Chronosystem",
+      "description": "생성형 인공지능 도구의 확산과 정보 판별·프롬프트 활용 수업 변화"
+    }
+  ],
+  "interviews": [
+    {
+      "pseudonymId": "T07",
+      "schoolLevel": "고등학교",
+      "career": "10~20년",
+      "employment": "정규 사서교사",
+      "region": "중소도시",
+      "codes": [
+        {
+          "actorId": "HighSchoolCreditSystem",
+          "direction": "가로막는다",
+          "systemLayer": "Macrosystem",
+          "quote": null
+        },
+        {
+          "actorId": "TimetableHours",
+          "direction": "둘 다",
+          "systemLayer": "Mesosystem",
+          "quote": null
+        },
+        {
+          "actorId": "CollegeEntrancePreoccupation",
+          "direction": "가로막는다",
+          "systemLayer": "Macrosystem",
+          "quote": null
+        },
+        {
+          "actorId": "PerformanceAssessment",
+          "direction": "돕는다",
+          "systemLayer": "Microsystem",
+          "quote": null
+        },
+        {
+          "actorId": "Student",
+          "direction": "돕는다",
+          "systemLayer": "Microsystem",
+          "quote": null
+        },
+        {
+          "actorId": "GenerativeAI",
+          "direction": "돕는다",
+          "systemLayer": "Chronosystem",
+          "quote": null
+        },
+        {
+          "actorId": "Student",
+          "direction": "둘 다",
+          "systemLayer": "Microsystem",
+          "quote": null
+        },
+        {
+          "actorId": "StudentHome",
+          "direction": "둘 다",
+          "systemLayer": "Mesosystem",
+          "quote": null
+        },
+        {
+          "actorId": "SubjectTeacher",
+          "direction": "가로막는다",
+          "systemLayer": "Microsystem",
+          "quote": null
+        },
+        {
+          "actorId": "CollegeEntrancePreoccupation",
+          "direction": "가로막는다",
+          "systemLayer": "Macrosystem",
+          "quote": null
+        }
+      ],
+      "actorJudgments": {},
+      "translation": {
+        "problematization": {
+          "linkedCount": 0,
+          "quotes": []
+        },
+        "interessement": {
+          "linkedCount": 0,
+          "quotes": []
+        },
+        "enrolment": {
+          "linkedCount": 0,
+          "quotes": []
+        },
+        "mobilization": {
+          "linkedCount": 0,
+          "quotes": []
+        }
+      }
+    },
+    {
+      "pseudonymId": "T06",
+      "schoolLevel": "중학교",
+      "career": "5~10년",
+      "employment": "기간제 사서교사",
+      "region": "중소도시",
+      "codes": [
+        {
+          "actorId": "EmploymentType",
+          "direction": "가로막는다",
+          "systemLayer": "Exosystem",
+          "quote": null
+        },
+        {
+          "actorId": "PerformanceAssessment",
+          "direction": "가로막는다",
+          "systemLayer": "Microsystem",
+          "quote": null
+        },
+        {
+          "actorId": "SubjectTeacher",
+          "direction": "가로막는다",
+          "systemLayer": "Microsystem",
+          "quote": null
+        },
+        {
+          "actorId": "DigitalTransformation",
+          "direction": "돕는다",
+          "systemLayer": "Chronosystem",
+          "quote": null
+        },
+        {
+          "actorId": "GenerativeAI",
+          "direction": "돕는다",
+          "systemLayer": "Microsystem",
+          "quote": null
+        }
+      ],
+      "actorJudgments": {},
+      "translation": {
+        "problematization": {
+          "linkedCount": 0,
+          "quotes": []
+        },
+        "interessement": {
+          "linkedCount": 0,
+          "quotes": []
+        },
+        "enrolment": {
+          "linkedCount": 0,
+          "quotes": []
+        },
+        "mobilization": {
+          "linkedCount": 0,
+          "quotes": []
+        }
+      }
+    },
+    {
+      "pseudonymId": "T05",
+      "schoolLevel": "초등학교",
+      "career": "5년 미만",
+      "employment": "정규 사서교사",
+      "region": "중소도시",
+      "codes": [
+        {
+          "actorId": "NationalCurriculum",
+          "direction": "돕는다",
+          "systemLayer": "Macrosystem",
+          "quote": null
+        },
+        {
+          "actorId": "PLC",
+          "direction": "돕는다",
+          "systemLayer": "Mesosystem",
+          "quote": null
+        },
+        {
+          "actorId": "SubjectTeacher",
+          "direction": "돕는다",
+          "systemLayer": "Microsystem",
+          "quote": null
+        },
+        {
+          "actorId": "Principal",
+          "direction": "돕는다",
+          "systemLayer": "Exosystem",
+          "quote": null
+        },
+        {
+          "actorId": "GenerativeAI",
+          "direction": "돕는다",
+          "systemLayer": "Chronosystem",
+          "quote": null
+        }
+      ],
+      "actorJudgments": {},
+      "translation": {
+        "problematization": {
+          "linkedCount": 0,
+          "quotes": []
+        },
+        "interessement": {
+          "linkedCount": 0,
+          "quotes": []
+        },
+        "enrolment": {
+          "linkedCount": 0,
+          "quotes": []
+        },
+        "mobilization": {
+          "linkedCount": 0,
+          "quotes": []
+        }
+      }
+    },
+    {
+      "pseudonymId": "T04",
+      "schoolLevel": "초등학교",
+      "career": "5~10년",
+      "employment": "정규 사서교사",
+      "region": "대도시",
+      "codes": [
+        {
+          "actorId": "SubjectTeacher",
+          "direction": "돕는다",
+          "systemLayer": "Microsystem",
+          "quote": null
+        },
+        {
+          "actorId": "GradeLevelCouncil",
+          "direction": "돕는다",
+          "systemLayer": "Mesosystem",
+          "quote": null
+        },
+        {
+          "actorId": "TimetableHours",
+          "direction": "가로막는다",
+          "systemLayer": "Mesosystem",
+          "quote": null
+        },
+        {
+          "actorId": "TimetableHours",
+          "direction": "가로막는다",
+          "systemLayer": "Mesosystem",
+          "quote": null
+        }
+      ],
+      "actorJudgments": {},
+      "translation": {
+        "problematization": {
+          "linkedCount": 0,
+          "quotes": []
+        },
+        "interessement": {
+          "linkedCount": 0,
+          "quotes": []
+        },
+        "enrolment": {
+          "linkedCount": 0,
+          "quotes": []
+        },
+        "mobilization": {
+          "linkedCount": 0,
+          "quotes": []
+        }
+      }
+    },
+    {
+      "pseudonymId": "T03",
+      "schoolLevel": "초등학교",
+      "career": "5년 미만",
+      "employment": "정규 사서교사",
+      "region": "읍·면/농산어촌",
+      "codes": [
+        {
+          "actorId": "SchoolLibrary",
+          "direction": "가로막는다",
+          "systemLayer": "Microsystem",
+          "quote": null
+        },
+        {
+          "actorId": "SubjectTeacher",
+          "direction": "돕는다",
+          "systemLayer": "Microsystem",
+          "quote": null
+        },
+        {
+          "actorId": "SubjectTeacher",
+          "direction": "가로막는다",
+          "systemLayer": "Microsystem",
+          "quote": null
+        },
+        {
+          "actorId": "Student",
+          "direction": "돕는다",
+          "systemLayer": "Microsystem",
+          "quote": null
+        },
+        {
+          "actorId": "SchoolOperationCommittee",
+          "direction": "가로막는다",
+          "systemLayer": "Exosystem",
+          "quote": null
+        },
+        {
+          "actorId": "SchoolLibrary",
+          "direction": "돕는다",
+          "systemLayer": "Microsystem",
+          "quote": null
+        },
+        {
+          "actorId": "PublicLibrary",
+          "direction": "돕는다",
+          "systemLayer": "Exosystem",
+          "quote": null
+        },
+        {
+          "actorId": "PublicLibrary",
+          "direction": "돕는다",
+          "systemLayer": "Exosystem",
+          "quote": null
+        },
+        {
+          "actorId": "Principal",
+          "direction": "돕는다",
+          "systemLayer": "Exosystem",
+          "quote": null
+        }
+      ],
+      "actorJudgments": {},
+      "translation": {
+        "problematization": {
+          "linkedCount": 0,
+          "quotes": []
+        },
+        "interessement": {
+          "linkedCount": 0,
+          "quotes": []
+        },
+        "enrolment": {
+          "linkedCount": 0,
+          "quotes": []
+        },
+        "mobilization": {
+          "linkedCount": 0,
+          "quotes": []
+        }
+      }
+    },
+    {
+      "pseudonymId": "T01",
+      "schoolLevel": "초등학교",
+      "career": "5~10년",
+      "employment": "정규 사서교사",
+      "region": "대도시",
+      "codes": [
+        {
+          "actorId": "Student",
+          "direction": "돕는다",
+          "systemLayer": "Microsystem",
+          "quote": null
+        },
+        {
+          "actorId": "SchoolLibrary",
+          "direction": "돕는다",
+          "systemLayer": "Microsystem",
+          "quote": null
+        },
+        {
+          "actorId": "Student",
+          "direction": "둘 다",
+          "systemLayer": "Microsystem",
+          "quote": null
+        },
+        {
+          "actorId": "SchoolLibrary",
+          "direction": "판단 보류",
+          "systemLayer": "Microsystem",
+          "quote": null
+        },
+        {
+          "actorId": "SubjectTeacher",
+          "direction": "둘 다",
+          "systemLayer": "Microsystem",
+          "quote": null
+        },
+        {
+          "actorId": "SubjectTeacher",
+          "direction": "판단 보류",
+          "systemLayer": "Microsystem",
+          "quote": null
+        },
+        {
+          "actorId": "SchoolOperationCommittee",
+          "direction": "돕는다",
+          "systemLayer": "Exosystem",
+          "quote": null
+        },
+        {
+          "actorId": "Principal",
+          "direction": "돕는다",
+          "systemLayer": "Exosystem",
+          "quote": null
+        },
+        {
+          "actorId": "SubjectTeacher",
+          "direction": "판단 보류",
+          "systemLayer": "Microsystem",
+          "quote": null
+        }
+      ],
+      "actorJudgments": {},
+      "translation": {
+        "problematization": {
+          "linkedCount": 0,
+          "quotes": []
+        },
+        "interessement": {
+          "linkedCount": 0,
+          "quotes": []
+        },
+        "enrolment": {
+          "linkedCount": 0,
+          "quotes": []
+        },
+        "mobilization": {
+          "linkedCount": 0,
+          "quotes": []
+        }
+      }
+    }
+  ]
+}</pre>
         </div>
 
         <div class="action-bar">
@@ -727,8 +1479,9 @@
 
   <div id="toast-container" aria-live="polite"></div>
 
-  <script src="firebase-config.js"></script>
-  <script src="shared.js"></script>
-  <script src="admin.js"></script>
-</body>
-</html>
+  <script src="./admin_files/firebase-config.js.다운로드"></script>
+  <script src="./admin_files/shared.js.다운로드"></script>
+  <script src="./admin_files/admin.js.다운로드"></script>
+
+
+</body></html>

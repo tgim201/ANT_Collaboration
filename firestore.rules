@@ -1,16 +1,24 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // 일반 이용자 익명 응답 수신함 (submissions)
+    // 1. 일반 이용자 익명 응답 수신함 (일반 이용자는 작성만 가능, 관리자는 읽기·관리 가능)
     match /submissions/{docId} {
-      // 일반 이용자는 새 익명 응답 '작성(create)'만 가능 (타인의 응답 읽기·수정·삭제 불가)
       allow create: if request.resource.data.keys().hasAll(['transcript', 'submittedAt'])
                     && request.resource.data.transcript is string
                     && request.resource.data.transcript.size() > 0
                     && request.resource.data.transcript.size() <= 30000;
-
-      // 읽기·수정·삭제는 Firebase Authentication으로 로그인한 관리자만 허용
       allow read, update, delete: if request.auth != null;
+    }
+
+    // 2. 관리자 오프라인·수합 인터뷰 자동 저장 (관리자 로그인 계정만 읽기·쓰기 가능)
+    match /admin_interviews/{docId} {
+      allow read, write: if request.auth != null;
+    }
+
+    // 3. 공개된 전체 분석 결과 (원문 제외 — 일반 이용자 누구나 열람, 관리자만 자동 업로드)
+    match /public_results/{docId} {
+      allow read: if true;
+      allow write: if request.auth != null;
     }
 
     // 그 외 모든 경로 차단

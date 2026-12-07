@@ -161,6 +161,9 @@
         stEl.textContent = `자동 저장됨 (${new Date().toLocaleTimeString('ko-KR')})`;
       }
       updateBackupAlertBanner();
+      if (countChange) {
+        scheduleAdminCloudAutoUpload();
+      }
       return true;
     } catch (err) {
       showSaveError('저장에 실패했습니다(브라우저 저장 용량 초과 또는 차단). 지금 즉시 [6. 백업 · 공개 내보내기]에서 JSON 파일로 백업해 주세요.');
@@ -356,7 +359,11 @@
     recordHistory(intv.pseudonymId, '상태 변경', prev, nextStatus, snap);
     persistWorkspace(true);
     refreshAllUI();
-    S.showToast(`${intv.pseudonymId} 상태를 '${nextStatus}'(으)로 변경했습니다.`);
+    if (nextStatus === '확정') {
+      autoUploadActiveAndPublic(false);
+    } else {
+      S.showToast(`${intv.pseudonymId} 상태를 '${nextStatus}'(으)로 변경했습니다.`);
+    }
   }
 
   // ============================================================================
@@ -2421,10 +2428,23 @@
   }
 
   // ============================================================================
-  // 13. Firebase Cloud Firestore 익명 응답 수신함 동기화 (ant-school-9fcaa)
+  // 13. Firebase Cloud Firestore 실시간 양방향 연동 (ant-school-9fcaa)
+  //     - /submissions: 일반 이용자 익명 응답 수합
+  //     - /admin_interviews: 관리자 오프라인/수합 인터뷰 자동 업로드
+  //     - /public_results/latest: 확정된 공개 결과 자동 업로드 (index.html 실시간 반영)
   // ============================================================================
+  const FB_SESSION_TOKEN_KEY = 'ant_fb_admin_token_v1';
+  const FB_SESSION_EMAIL_KEY = 'ant_fb_admin_email_v1';
   let fbAdminToken = '';
   let fbAdminEmail = '';
+  let cloudSyncTimer = null;
+
+  function loadFirebaseAdminSession() {
+    try {
+      fbAdminToken = sessionStorage.getItem(FB_SESSION_TOKEN_KEY) || '';
+      fbAdminEmail = sessionStorage.getItem(FB_SESSION_EMAIL_KEY) || '';
+    } catch (_) {}
+  }
 
   function updateFirebaseInboxUI() {
     const cfg = S.FirestoreClient.getConfig();
@@ -2456,16 +2476,146 @@
     }
     fbAdminToken = res.idToken;
     fbAdminEmail = res.email;
+    try {
+      sessionStorage.setItem(FB_SESSION_TOKEN_KEY, fbAdminToken);
+      sessionStorage.setItem(FB_SESSION_EMAIL_KEY, fbAdminEmail);
+    } catch (_) {}
     updateFirebaseInboxUI();
-    S.showToast('Firebase 관리자 로그인 성공. 익명 응답을 불러옵니다...');
-    await syncSubmissionsFromFirestore(false);
+    S.showToast('Firebase 관리자 로그인 성공. 익명 응답을 불러오고 현재 인터뷰·공개 결과를 자동 업로드합니다...');
+    await pullAdminInterviewsFromFirestore(true);
+    await syncSubmissionsFromFirestore(true);
+    await syncAllAdminDataToFirestore(false);
   }
 
   function signOutFirebaseAdmin() {
     fbAdminToken = '';
     fbAdminEmail = '';
+    try {
+      sessionStorage.removeItem(FB_SESSION_TOKEN_KEY);
+      sessionStorage.removeItem(FB_SESSION_EMAIL_KEY);
+    } catch (_) {}
     updateFirebaseInboxUI();
     S.showToast('Firebase 관리자 로그아웃되었습니다.');
+  }
+
+  // 관리자 화면에서 입력·수정·확정 시 자동으로 /admin_interviews + /public_results/latest 업로드
+  function scheduleAdminCloudAutoUpload() {
+    if (cloudSyncTimer) clearTimeout(cloudSyncTimer);
+    cloudSyncTimer = setTimeout(() => {
+      autoUploadActiveAndPublic(true);
+    }, 700);
+  }
+
+  async function autoUploadActiveAndPublic(silent = true) {
+    const statusEl = document.getElementById('fb-inbox-status');
+    const stTop = document.getElementById('autosave-status');
+    const active = getActiveInterview();
+
+    let interviewRes = { ok: true };
+    if (active) {
+      interviewRes = await S.FirestoreClient.upsertAdminInterview(active, fbAdminToken);
+    }
+    const pubRes = await publishPublicResultsToFirestore(true);
+
+    if (interviewRes.ok && pubRes.ok) {
+      const tStr = new Date().toLocaleTimeString('ko-KR');
+      const pubCnt = pubRes.count || 0;
+      if (stTop) stTop.textContent = `Firebase 자동 업로드됨 (${tStr} · 공개 ${pubCnt}건)`;
+      if (statusEl) {
+        statusEl.textContent = `Firebase 자동 업로드 완료 (${tStr}) · 공개 결과 ${pubCnt}건이 일반 이용자 화면에 실시간 반영되었습니다.`;
+      }
+      if (!silent) S.showToast(`Firebase 자동 업로드 완료 (공개 결과 ${pubCnt}건 반영)`);
+      return { ok: true, pubCount: pubCnt };
+    }
+
+    const authNeeded =
+      interviewRes.status === 401 || interviewRes.status === 403 || pubRes.status === 401 || pubRes.status === 403;
+    if (authNeeded) {
+      if (stTop) stTop.textContent = '로컬 저장됨 (Firebase 로그인 필요)';
+      if (statusEl) {
+        statusEl.textContent =
+          '브라우저에는 저장되었으나 Firebase 쓰기 권한을 위해 아래 [Firebase 관리자 로그인 설정]에서 1회 로그인이 필요합니다. 로그인 즉시 자동 업로드됩니다.';
+      }
+      if (!silent) {
+        const det = document.getElementById('fb-auth-details');
+        if (det) det.open = true;
+        S.showToast('Firebase 자동 업로드를 위해 관리자 계정으로 1회 로그인해 주세요.');
+      }
+    }
+    return { ok: false, authNeeded };
+  }
+
+  async function publishPublicResultsToFirestore(silent = false) {
+    const { payload } = buildPublicExportData();
+    const res = await S.FirestoreClient.publishPublicResults(payload, fbAdminToken);
+    if (res.ok) {
+      if (!silent) {
+        S.showToast(`확정된 공개 결과 ${payload.interviews.length}건을 Firebase에 즉시 반영했습니다.`);
+      }
+      return { ok: true, count: payload.interviews.length };
+    }
+    if (!silent) {
+      if (res.status === 401 || res.status === 403) {
+        const det = document.getElementById('fb-auth-details');
+        if (det) det.open = true;
+        S.showToast('Firebase 관리자 로그인 후 공개 결과를 반영할 수 있습니다.');
+      } else {
+        S.showToast(`Firebase 공개 반영 실패: ${res.error}`);
+      }
+    }
+    return { ok: false, status: res.status, error: res.error, count: payload.interviews.length };
+  }
+
+  async function syncAllAdminDataToFirestore(silent = false) {
+    const statusEl = document.getElementById('fb-inbox-status');
+    if (statusEl && !silent) statusEl.textContent = '모든 인터뷰와 공개 결과를 Firebase에 업로드하는 중...';
+
+    let uploaded = 0;
+    let lastErrStatus = 0;
+    for (const it of workspace.interviews) {
+      const r = await S.FirestoreClient.upsertAdminInterview(it, fbAdminToken);
+      if (r.ok) uploaded += 1;
+      else lastErrStatus = r.status;
+    }
+
+    const pubRes = await publishPublicResultsToFirestore(true);
+
+    if (pubRes.ok) {
+      const msg = `Firebase 전체 업로드 완료 (${new Date().toLocaleTimeString('ko-KR')}) · 관리자 인터뷰 ${uploaded}건 저장, 공개 결과 ${pubRes.count}건 일반 화면 반영됨.`;
+      if (statusEl) statusEl.textContent = msg;
+      if (!silent) S.showToast(msg);
+      return { ok: true, uploaded, pubCount: pubRes.count };
+    }
+
+    if (lastErrStatus === 401 || lastErrStatus === 403 || pubRes.status === 401 || pubRes.status === 403) {
+      if (statusEl) statusEl.textContent = 'Firebase 업로드를 위해 아래 [Firebase 관리자 로그인 설정]에서 로그인해 주세요.';
+      const det = document.getElementById('fb-auth-details');
+      if (det && !silent) det.open = true;
+      if (!silent) S.showToast('Firebase 관리자 로그인이 필요합니다.');
+    } else if (!silent) {
+      S.showToast(`업로드 중 오류가 발생했습니다: ${pubRes.error || ''}`);
+    }
+    return { ok: false, uploaded, pubCount: pubRes.count };
+  }
+
+  async function pullAdminInterviewsFromFirestore(silent = true) {
+    const res = await S.FirestoreClient.listAdminInterviews(fbAdminToken);
+    if (!res.ok || !Array.isArray(res.items) || res.items.length === 0) return { added: 0 };
+
+    let added = 0;
+    res.items.forEach((remoteIt) => {
+      const exists = workspace.interviews.find((localIt) => localIt.id === remoteIt.id);
+      if (!exists) {
+        workspace.interviews.push(migrateInterview(remoteIt, workspace.interviews));
+        added += 1;
+      }
+    });
+    if (added > 0) {
+      persistWorkspace(false);
+      renderInterviewList();
+      if (!silent) S.showToast(`Firebase에서 관리자 인터뷰 ${added}건을 불러왔습니다.`);
+    }
+    return { added };
   }
 
   function importFirestoreSubmissionDocs(docs) {
@@ -2597,6 +2747,7 @@
   // ============================================================================
   window.addEventListener('DOMContentLoaded', () => {
     loadWorkspaceFromStorage();
+    loadFirebaseAdminSession();
     baseActors = S.parseTTLActors(workspace.ttlText);
     updateUndoHeaderButton();
     updateBackupAlertBanner();
@@ -2609,6 +2760,7 @@
     } catch (_) {}
     if (unlocked) {
       showAdminShell();
+      pullAdminInterviewsFromFirestore(true);
       syncSubmissionsFromFirestore(true);
     } else {
       showAdminGate();
@@ -2624,6 +2776,8 @@
     signInFirebaseAdmin,
     signOutFirebaseAdmin,
     syncSubmissionsFromFirestore,
+    syncAllAdminDataToFirestore,
+    publishPublicResultsToFirestore,
     switchAdminTab,
     changeActiveInterviewStatus,
     createNewInterview,
@@ -2689,7 +2843,9 @@
       applyBackupPayload,
       buildPublicExportData,
       persistWorkspace,
-      importFirestoreSubmissionDocs
+      importFirestoreSubmissionDocs,
+      autoUploadActiveAndPublic,
+      syncAllAdminDataToFirestore
     }
   });
 })();

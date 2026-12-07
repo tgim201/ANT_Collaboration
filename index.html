@@ -255,7 +255,7 @@
 
           <div class="action-bar no-print">
             <button type="button" class="btn" onclick="goUserStep(2)">이전: 문장 다시 확인</button>
-            <button type="button" class="btn btn-primary" onclick="switchUserMainMode('public')">공개된 전체 연구 결과 보기</button>
+            <button type="button" class="btn btn-primary" onclick="switchUserMainMode('public')">내 결과 + 다른 사람들 결과 함께 보기</button>
           </div>
         </div>
       </div>
@@ -263,18 +263,19 @@
     </section>
 
     <!-- =====================================================
-         모드 B: 공개된 전체 연구 결과 열람 (public.json 전용)
+         모드 B: 공개된 전체 연구 결과 + 내 결과 함께 보기 (Firebase 실시간 연동)
     ====================================================== -->
     <section id="user-mode-public" class="hidden">
-      <div id="public-meta-bar" class="subtle-box">public.json을 불러오는 중입니다...</div>
+      <div id="public-meta-bar" class="subtle-box">Firebase에서 최신 공개 결과를 불러오는 중입니다...</div>
 
       <div id="public-empty-state" class="card hidden">
-        <h2 class="card-title">아직 공개된 전체 연구 결과가 없습니다</h2>
+        <h2 class="card-title">아직 표시할 전체 분석 결과가 없습니다</h2>
         <p class="card-desc">
-          연구자가 확정·익명화한 결과 파일(<code>public.json</code>)을 게시하면 이곳에서 전체 학교의 집계 관계망과 비교표를 볼 수 있습니다.
+          관리자가 확정한 분석 결과가 Firebase에 올라오거나, [나의 상황 분석하기]에서 내 이야기를 분석하면 이곳에서 전체 관계망과 비교표를 함께 볼 수 있습니다.
         </p>
         <div class="btn-group">
           <input id="local-public-json-input" type="file" accept=".json,application/json" class="hidden" onchange="handleLocalPublicJsonUpload(event)" />
+          <button type="button" class="btn" onclick="refreshLivePublicResults()">Firebase 최신 결과 다시 불러오기</button>
           <button type="button" class="btn" onclick="document.getElementById('local-public-json-input').click()">public.json 파일 직접 열기</button>
           <button type="button" class="btn btn-primary" onclick="switchUserMainMode('write')">나의 상황 먼저 분석해보기</button>
         </div>
@@ -293,8 +294,15 @@
                 <option value="특수학교">특수학교</option>
                 <option value="기타">기타</option>
               </select>
+              <label class="checkbox-label" style="font-size: 0.9rem; margin-left: 6px;">
+                <input type="checkbox" id="pub-include-mine" checked onchange="renderPublicViews()" />
+                <span>내가 방금 분석한 결과도 함께 합쳐서 보기</span>
+              </label>
             </div>
-            <span id="pub-filter-summary" style="font-size: 0.9rem; color: var(--text-muted);"></span>
+            <div class="btn-group">
+              <span id="pub-filter-summary" style="font-size: 0.9rem; color: var(--text-muted);"></span>
+              <button type="button" class="btn btn-sm" onclick="refreshLivePublicResults()">최신 결과 새로고침</button>
+            </div>
           </div>
         </div>
 

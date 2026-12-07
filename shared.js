@@ -932,6 +932,109 @@
       } catch (_) {
         return { ok: false, status: 0 };
       }
+    },
+
+    // 관리자 오프라인/수합 인터뷰 1건을 /admin_interviews/{id}에 자동 업로드(PATCH)
+    async upsertAdminInterview(interviewObj, idToken) {
+      const cfg = getFirebaseConfig();
+      if (!cfg.projectId || !interviewObj || !interviewObj.id) {
+        return { ok: false, status: 0, error: '유효하지 않은 인터뷰 데이터' };
+      }
+      const docId = String(interviewObj.id).replace(/[^A-Za-z0-9_-]/g, '_');
+      const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(cfg.projectId)}/databases/(default)/documents/admin_interviews/${encodeURIComponent(docId)}`;
+      const headers = { 'Content-Type': 'application/json' };
+      if (idToken) headers['Authorization'] = `Bearer ${idToken}`;
+      const fields = {
+        id: toFirestoreValue(interviewObj.id),
+        pseudonymId: toFirestoreValue(interviewObj.pseudonymId || ''),
+        status: toFirestoreValue(interviewObj.status || '입력됨'),
+        schoolLevel: toFirestoreValue(interviewObj.schoolLevel || ''),
+        deleted: toFirestoreValue(Boolean(interviewObj.deletedAt)),
+        updatedAt: toFirestoreValue(interviewObj.updatedAt || new Date().toISOString()),
+        payloadJson: toFirestoreValue(JSON.stringify(interviewObj))
+      };
+      try {
+        const resp = await fetch(url, { method: 'PATCH', headers, body: JSON.stringify({ fields }) });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok) {
+          return { ok: false, status: resp.status, error: (data && data.error && data.error.message) || `HTTP ${resp.status}` };
+        }
+        return { ok: true, status: resp.status };
+      } catch (err) {
+        return { ok: false, status: 0, error: String(err && err.message ? err.message : err) };
+      }
+    },
+
+    // 관리자 /admin_interviews 목록 불러오기
+    async listAdminInterviews(idToken) {
+      const cfg = getFirebaseConfig();
+      if (!cfg.projectId) return { ok: false, status: 0, items: [], error: 'projectId 없음' };
+      const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(cfg.projectId)}/databases/(default)/documents/admin_interviews?pageSize=200`;
+      const headers = {};
+      if (idToken) headers['Authorization'] = `Bearer ${idToken}`;
+      try {
+        const resp = await fetch(url, { method: 'GET', headers });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok) {
+          return { ok: false, status: resp.status, items: [], error: (data && data.error && data.error.message) || `HTTP ${resp.status}` };
+        }
+        const docs = Array.isArray(data.documents) ? data.documents : [];
+        const items = docs
+          .map((d) => {
+            const obj = fromFirestoreDocument(d);
+            if (!obj || !obj.payloadJson) return null;
+            try {
+              return JSON.parse(obj.payloadJson);
+            } catch (_) {
+              return null;
+            }
+          })
+          .filter(Boolean);
+        return { ok: true, status: resp.status, items };
+      } catch (err) {
+        return { ok: false, status: 0, items: [], error: String(err && err.message ? err.message : err) };
+      }
+    },
+
+    // 공개용 집계 결과(원문 제외)를 /public_results/latest에 자동 업로드
+    async publishPublicResults(publicPayload, idToken) {
+      const cfg = getFirebaseConfig();
+      if (!cfg.projectId) return { ok: false, status: 0, error: 'projectId 없음' };
+      const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(cfg.projectId)}/databases/(default)/documents/public_results/latest`;
+      const headers = { 'Content-Type': 'application/json' };
+      if (idToken) headers['Authorization'] = `Bearer ${idToken}`;
+      const fields = {
+        generatedAt: toFirestoreValue(publicPayload.generatedAt || new Date().toISOString()),
+        interviewCount: toFirestoreValue(Array.isArray(publicPayload.interviews) ? publicPayload.interviews.length : 0),
+        payloadJson: toFirestoreValue(JSON.stringify(publicPayload))
+      };
+      try {
+        const resp = await fetch(url, { method: 'PATCH', headers, body: JSON.stringify({ fields }) });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok) {
+          return { ok: false, status: resp.status, error: (data && data.error && data.error.message) || `HTTP ${resp.status}` };
+        }
+        return { ok: true, status: resp.status };
+      } catch (err) {
+        return { ok: false, status: 0, error: String(err && err.message ? err.message : err) };
+      }
+    },
+
+    // 일반 이용자용 실시간 공개 결과 읽기 (/public_results/latest)
+    async fetchPublicResults() {
+      const cfg = getFirebaseConfig();
+      if (!cfg.projectId) return { ok: false, status: 0, data: null };
+      const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(cfg.projectId)}/databases/(default)/documents/public_results/latest`;
+      try {
+        const resp = await fetch(url, { method: 'GET' });
+        if (!resp.ok) return { ok: false, status: resp.status, data: null };
+        const doc = await resp.json();
+        const parsed = fromFirestoreDocument(doc);
+        if (!parsed || !parsed.payloadJson) return { ok: false, status: 200, data: null };
+        return { ok: true, status: 200, data: JSON.parse(parsed.payloadJson) };
+      } catch (_) {
+        return { ok: false, status: 0, data: null };
+      }
     }
   };
 
