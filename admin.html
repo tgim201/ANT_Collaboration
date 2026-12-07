@@ -9,17 +9,44 @@
 </head>
 <body>
 
+  <!-- 연구자 인증코드 확인 화면 (별도 창 오접속 방지용 게이트) -->
+  <section id="admin-access-gate" class="access-gate-wrap">
+    <div class="access-gate-card">
+      <h1 class="card-title" style="font-size: 1.25rem;">연구자 · 관리자 전용 화면</h1>
+      <p class="card-desc">
+        이 화면은 오프라인 인터뷰 입력, 익명화, 문장별 코드 검토, 백업 및 공개 파일(<code>public.json</code>) 생성을 위한 별도 관리 창입니다.
+      </p>
+      <div class="notice-box" style="font-size: 0.88rem;">
+        <strong>안내:</strong> 정적 웹(GitHub Pages) 환경의 인증코드는 서버 보안 장치가 아니라 일반 이용자의 우발적 접근을 구분하기 위한 확인 코드입니다.
+        인터뷰 원문은 이 브라우저에만 저장되며 외부로 전송되지 않습니다. (초기 확인 코드: <strong>ADMIN2026</strong>, 입장 후 변경 가능)
+      </div>
+      <form onsubmit="submitAdminAccessCode(event)" class="form-field" style="gap: 10px;">
+        <label for="admin-code-input" class="form-label">관리자 인증코드</label>
+        <input id="admin-code-input" type="password" class="text-input" placeholder="인증코드 입력 (초기값: ADMIN2026)" autocomplete="off" />
+        <div id="admin-code-error" class="hidden" style="color: var(--danger-color); font-size: 0.9rem; font-weight: 600;"></div>
+        <div class="action-bar" style="margin-top: 6px;">
+          <a href="index.html" class="btn">일반 이용자 화면으로</a>
+          <button type="submit" id="btn-admin-unlock" class="btn btn-primary">관리자 화면 열기</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- 실제 관리자 본문 (인증코드 확인 후 표시) -->
+  <div id="admin-app-shell" class="hidden">
+
   <!-- 상단 헤더 -->
   <header class="site-header no-print">
     <div class="header-inner">
       <div>
         <h1 class="brand-title">학교도서관 협력수업 관계망 — 관리자 화면</h1>
-        <p class="brand-sub">인터뷰 입력 · 익명화 · 문장별 검토 · 백업 · 공개용(public.json) 내보내기</p>
+        <p class="brand-sub">오프라인 인터뷰 입력 · 익명 응답 수합 · 익명화 · 검토 · 공개용(public.json) 내보내기</p>
       </div>
       <div class="header-actions">
         <span id="autosave-status" style="font-size: 0.86rem; color: var(--text-muted);">자동 저장 대기</span>
         <button type="button" id="btn-undo-header" class="btn btn-sm" onclick="undoLastChange()">되돌리기 (Ctrl+Z)</button>
-        <a href="index.html" class="btn btn-sm">공개 화면 보기</a>
+        <button type="button" class="btn btn-sm" onclick="lockAdminGate()">화면 잠금</button>
+        <a href="index.html" target="_blank" rel="noopener" class="btn btn-sm">일반 화면 열기</a>
       </div>
     </div>
   </header>
@@ -74,13 +101,15 @@
       <div class="card">
         <div class="action-bar" style="margin-top: 0; margin-bottom: 14px;">
           <div>
-            <h2 class="card-title">인터뷰 목록 관리</h2>
-            <p class="card-desc" style="margin-bottom: 0;">인터뷰를 추가하거나 여러 개의 txt 파일을 한 번에 불러와 관리합니다.</p>
+            <h2 class="card-title">인터뷰 목록 관리 (오프라인 인터뷰 · 일반 이용자 익명 응답)</h2>
+            <p class="card-desc" style="margin-bottom: 0;">오프라인 면담 원문을 직접 입력하거나 txt 파일·이용자 익명 응답(json)을 한 번에 불러올 수 있습니다.</p>
           </div>
           <div class="btn-group">
             <input id="multi-txt-input" type="file" accept=".txt,text/plain" multiple class="hidden" onchange="handleMultiTxtUpload(event)" />
-            <button type="button" class="btn" onclick="document.getElementById('multi-txt-input').click()">txt 파일 여러 개 불러오기</button>
-            <button type="button" class="btn btn-primary" onclick="createNewInterview()">새 인터뷰 추가</button>
+            <input id="user-sub-json-input" type="file" accept=".json,application/json" multiple class="hidden" onchange="handleUserSubmissionsUpload(event)" />
+            <button type="button" class="btn btn-sm" onclick="document.getElementById('multi-txt-input').click()">오프라인 txt 여러 개 불러오기</button>
+            <button type="button" class="btn btn-sm" onclick="document.getElementById('user-sub-json-input').click()">이용자 익명 응답(.json) 가져오기</button>
+            <button type="button" class="btn btn-primary" onclick="createNewInterview()">오프라인 인터뷰 직접 입력</button>
           </div>
         </div>
 
@@ -454,6 +483,15 @@
           </div>
           <div id="custom-actors-list" style="margin-bottom: 18px;"></div>
 
+          <h3 class="card-title" style="font-size: 1rem;">관리자 확인 코드 변경</h3>
+          <div class="subtle-box" style="margin-bottom: 18px;">
+            <p style="margin: 0 0 8px; font-size: 0.9rem;">이 브라우저에서 관리자 창을 열 때 사용하는 확인 코드를 바꿀 수 있습니다. (초기값: ADMIN2026)</p>
+            <div class="btn-group">
+              <input id="change-access-code-input" type="text" class="text-input" style="max-width: 240px;" placeholder="새 확인 코드 (4자 이상)" />
+              <button type="button" class="btn btn-sm" onclick="updateAdminAccessCode()">확인 코드 변경</button>
+            </div>
+          </div>
+
           <h3 class="card-title" style="font-size: 1rem;">원본 온톨로지 (TTL)</h3>
           <textarea id="ttl-editor-textarea" class="textarea-input" style="font-family: monospace; font-size: 0.86rem; min-height: 220px;"></textarea>
           <div class="action-bar">
@@ -645,6 +683,7 @@
     </section>
 
   </main>
+  </div><!-- /#admin-app-shell -->
 
   <div id="toast-container" aria-live="polite"></div>
 

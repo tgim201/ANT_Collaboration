@@ -2281,7 +2281,146 @@
   }
 
   // ============================================================================
-  // 12. 초기화 및 전역 노출 (HTML onclick 및 자동 테스트용)
+  // 12. 관리자 인증코드 확인 게이트 & 이용자 익명 응답 가져오기
+  // ============================================================================
+  const ADMIN_CODE_STORAGE_KEY = 'ant_admin_access_code_v1';
+  const ADMIN_SESSION_UNLOCKED_KEY = 'ant_admin_session_unlocked_v1';
+  const DEFAULT_ADMIN_CODE = 'ADMIN2026';
+
+  function getStoredAdminCode() {
+    try {
+      const saved = localStorage.getItem(ADMIN_CODE_STORAGE_KEY);
+      return saved && saved.trim() ? saved.trim() : DEFAULT_ADMIN_CODE;
+    } catch (_) {
+      return DEFAULT_ADMIN_CODE;
+    }
+  }
+
+  function showAdminShell() {
+    const gate = document.getElementById('admin-access-gate');
+    const shell = document.getElementById('admin-app-shell');
+    if (gate) gate.classList.add('hidden');
+    if (shell) shell.classList.remove('hidden');
+  }
+
+  function showAdminGate() {
+    const gate = document.getElementById('admin-access-gate');
+    const shell = document.getElementById('admin-app-shell');
+    if (gate) gate.classList.remove('hidden');
+    if (shell) shell.classList.add('hidden');
+  }
+
+  function submitAdminAccessCode(event) {
+    if (event) event.preventDefault();
+    const input = document.getElementById('admin-code-input');
+    const errEl = document.getElementById('admin-code-error');
+    const entered = (input ? input.value : '').trim();
+    const expected = getStoredAdminCode();
+
+    if (entered === expected) {
+      try {
+        sessionStorage.setItem(ADMIN_SESSION_UNLOCKED_KEY, '1');
+      } catch (_) {}
+      if (errEl) {
+        errEl.textContent = '';
+        errEl.classList.add('hidden');
+      }
+      if (input) input.value = '';
+      showAdminShell();
+      refreshAllUI();
+      S.showToast('관리자 화면이 열렸습니다.');
+    } else {
+      if (errEl) {
+        errEl.textContent = '인증코드가 일치하지 않습니다. (초기값: ADMIN2026)';
+        errEl.classList.remove('hidden');
+      }
+    }
+  }
+
+  function lockAdminGate() {
+    try {
+      sessionStorage.removeItem(ADMIN_SESSION_UNLOCKED_KEY);
+    } catch (_) {}
+    showAdminGate();
+    S.showToast('관리자 화면을 잠갔습니다.');
+  }
+
+  function updateAdminAccessCode() {
+    const input = document.getElementById('change-access-code-input');
+    const nextCode = (input ? input.value : '').trim();
+    if (nextCode.length < 4) {
+      S.showToast('확인 코드는 4자 이상으로 입력해 주세요.');
+      return;
+    }
+    try {
+      localStorage.setItem(ADMIN_CODE_STORAGE_KEY, nextCode);
+      if (input) input.value = '';
+      S.showToast('관리자 확인 코드를 변경했습니다.');
+    } catch (_) {
+      S.showToast('확인 코드 저장에 실패했습니다.');
+    }
+  }
+
+  function handleUserSubmissionsUpload(event) {
+    const files = Array.from(event.target.files || []);
+    if (files.length === 0) return;
+
+    const snap = createUndoSnapshot();
+    let loaded = 0;
+    let imported = 0;
+
+    files.forEach((file) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(String(e.target.result || ''));
+          if (parsed && typeof parsed === 'object' && typeof parsed.transcript === 'string') {
+            const newId = getNextPseudonymId(workspace.interviews);
+            const created = migrateInterview(
+              {
+                id: S.generateId('intv'),
+                pseudonymId: newId,
+                speaker: newId,
+                schoolLevel: parsed.schoolLevel || '중학교',
+                employment: parsed.employment || '미입력',
+                career: parsed.career || '미입력',
+                region: parsed.region || '미입력',
+                interviewDate: parsed.interviewDate || new Date().toISOString().slice(0, 10),
+                consentResearch: Boolean(parsed.consentResearch),
+                consentQuote: Boolean(parsed.consentQuote),
+                memo: `일반 이용자 익명 응답 (${file.name})`,
+                transcript: parsed.transcript,
+                sentences: Array.isArray(parsed.sentences) ? parsed.sentences : [],
+                codes: Array.isArray(parsed.codes) ? parsed.codes : [],
+                status: '입력됨',
+                anonymizedChecked: false
+              },
+              workspace.interviews
+            );
+            workspace.interviews.unshift(created);
+            imported += 1;
+          }
+        } catch (_) {}
+        loaded += 1;
+        if (loaded === files.length) {
+          if (imported > 0) {
+            recordHistory('익명 응답 수합', `이용자 응답 ${imported}건 가져오기`, '-', `${imported}건`, snap);
+            persistWorkspace(true);
+            renderInterviewList();
+            S.showToast(`일반 이용자 익명 응답 ${imported}건을 가져왔습니다. 익명화 여부를 확인해 주세요.`);
+          } else {
+            S.showToast('유효한 익명 응답 JSON 파일을 찾지 못했습니다.');
+          }
+        }
+      };
+      reader.readAsText(file, 'UTF-8');
+    });
+
+    event.target.value = '';
+  }
+
+  // ============================================================================
+  // 13. 초기화 및 전역 노출 (HTML onclick 및 자동 테스트용)
   // ============================================================================
   window.addEventListener('DOMContentLoaded', () => {
     loadWorkspaceFromStorage();
@@ -2289,10 +2428,24 @@
     updateUndoHeaderButton();
     updateBackupAlertBanner();
     renderInterviewList();
+
+    let unlocked = false;
+    try {
+      unlocked = sessionStorage.getItem(ADMIN_SESSION_UNLOCKED_KEY) === '1';
+    } catch (_) {}
+    if (unlocked) {
+      showAdminShell();
+    } else {
+      showAdminGate();
+    }
   });
 
   // HTML 이벤트 핸들러 및 검증용 API 노출
   Object.assign(window, {
+    submitAdminAccessCode,
+    lockAdminGate,
+    updateAdminAccessCode,
+    handleUserSubmissionsUpload,
     switchAdminTab,
     changeActiveInterviewStatus,
     createNewInterview,

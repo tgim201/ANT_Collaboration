@@ -202,6 +202,156 @@ a {
   color: var(--help-color);
 }
 
+/* 3-Step User Stepper */
+.stepper-wrap {
+  background: var(--bg-surface);
+}
+
+.stepper {
+  padding: 10px 14px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.step-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  font-weight: 600;
+  font-size: 0.94rem;
+}
+
+.step-btn.active {
+  background: var(--help-bg);
+  border-color: var(--help-color);
+  color: var(--help-color);
+}
+
+.step-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  font-size: 0.84rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.step-btn.active .step-num {
+  background: var(--help-color);
+  color: #ffffff;
+  border-color: var(--help-color);
+}
+
+/* User Writing Guide Checklist */
+.guide-grid-box {
+  background: #f8fafc;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  padding: 14px;
+  margin-bottom: 16px;
+}
+
+.guide-grid-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  font-size: 0.94rem;
+}
+
+.guide-checklist {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px;
+}
+
+.guide-chip {
+  background: #ffffff;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.guide-chip.is-covered {
+  background: var(--help-bg);
+  border-color: var(--help-color);
+}
+
+.guide-chip-title {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin-bottom: 3px;
+}
+
+.guide-chip.is-covered .guide-chip-title {
+  color: var(--help-color);
+}
+
+.guide-chip-desc {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+/* Admin Access Code Gate */
+.access-gate-wrap {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 16px;
+  background: var(--bg-page);
+}
+
+.access-gate-card {
+  background: #ffffff;
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-md);
+  padding: 26px 24px;
+  width: 100%;
+  max-width: 520px;
+}
+
+/* Footer */
+.site-footer {
+  border-top: 1px solid var(--border-light);
+  background: var(--bg-surface);
+  margin-top: 24px;
+}
+
+.footer-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 14px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.footer-admin-link {
+  color: var(--text-secondary);
+  text-decoration: underline;
+  font-weight: 600;
+}
+
 /* Main Container */
 .main-container {
   max-width: 1280px;
@@ -834,6 +984,8 @@ a {
   .header-inner { padding: 12px; }
   .nav-tabs { padding: 8px 12px; }
   .nav-btn { flex: 1 1 45%; font-size: 0.88rem; padding: 8px 10px; }
+  .stepper { grid-template-columns: 1fr; }
+  .step-btn { justify-content: flex-start; }
   .main-container { padding: 14px 12px 40px; }
   .card { padding: 14px; }
   .action-bar { flex-direction: column; align-items: stretch; }
