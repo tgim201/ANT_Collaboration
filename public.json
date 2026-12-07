@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": null,
+  "note": "관리자 화면(admin.html)에서 확정·익명화·동의가 완료된 분석 결과를 public.json으로 내보내 저장소에 올리면 이곳에 공개 결과가 표시됩니다.",
+  "actors": [],
+  "interviews": []
+}
