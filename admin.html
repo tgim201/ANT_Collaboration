@@ -98,6 +98,46 @@
          1. 인터뷰 목록 (추가 · 수정 · 복제 · 삭제 · 휴지통 · 다중 txt)
     ====================================================== -->
     <section id="admin-panel-list">
+      <!-- Firebase (ant-school-9fcaa) 일반 이용자 익명 응답 수신함 -->
+      <div class="card" style="background: #f8fafc;">
+        <div class="action-bar" style="margin-top: 0; margin-bottom: 10px;">
+          <div>
+            <h2 class="card-title" style="font-size: 1.04rem;">Firebase 익명 응답 수신함 (Cloud Firestore: <span id="fb-project-label">ant-school-9fcaa</span>)</h2>
+            <p id="fb-inbox-status" class="card-desc" style="margin-bottom: 0;">일반 이용자가 작성·분석한 익명 응답이 이곳으로 자동 저장됩니다. 불러오기를 눌러 관리자 목록에 수합하세요.</p>
+          </div>
+          <div class="btn-group">
+            <button type="button" id="btn-fb-sync" class="btn btn-primary btn-sm" onclick="syncSubmissionsFromFirestore()">Firebase에서 익명 응답 불러오기</button>
+          </div>
+        </div>
+
+        <!-- Firebase 관리자 인증 (보안 규칙 적용 시 사용) -->
+        <details id="fb-auth-details" style="margin-top: 6px;">
+          <summary style="cursor: pointer; font-size: 0.9rem; font-weight: 600; color: var(--text-secondary);">
+            Firebase 관리자 로그인 설정 (읽기 권한 보호 규칙 적용 시 필요 · 상태: <span id="fb-auth-status-text">미로그인</span>)
+          </summary>
+          <div style="margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border-light);">
+            <div class="form-grid" style="margin-bottom: 10px;">
+              <div class="form-field">
+                <label for="fb-admin-apikey" class="form-label">웹 API 키 (apiKey)</label>
+                <input id="fb-admin-apikey" type="text" class="text-input" placeholder="AIzaSy... (firebase-config.js 또는 여기 입력)" />
+              </div>
+              <div class="form-field">
+                <label for="fb-admin-email" class="form-label">관리자 이메일</label>
+                <input id="fb-admin-email" type="email" class="text-input" placeholder="admin@example.com" />
+              </div>
+              <div class="form-field">
+                <label for="fb-admin-password" class="form-label">관리자 비밀번호</label>
+                <input id="fb-admin-password" type="password" class="text-input" placeholder="비밀번호" />
+              </div>
+            </div>
+            <div class="btn-group">
+              <button type="button" class="btn btn-sm btn-approve" onclick="signInFirebaseAdmin()">Firebase 관리자 로그인 후 불러오기</button>
+              <button type="button" class="btn btn-sm" onclick="signOutFirebaseAdmin()">로그아웃</button>
+            </div>
+          </div>
+        </details>
+      </div>
+
       <div class="card">
         <div class="action-bar" style="margin-top: 0; margin-bottom: 14px;">
           <div>
@@ -687,6 +727,7 @@
 
   <div id="toast-container" aria-live="polite"></div>
 
+  <script src="firebase-config.js"></script>
   <script src="shared.js"></script>
   <script src="admin.js"></script>
 </body>

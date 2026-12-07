@@ -2328,6 +2328,7 @@
       if (input) input.value = '';
       showAdminShell();
       refreshAllUI();
+      syncSubmissionsFromFirestore(true);
       S.showToast('관리자 화면이 열렸습니다.');
     } else {
       if (errEl) {
@@ -2420,13 +2421,186 @@
   }
 
   // ============================================================================
-  // 13. 초기화 및 전역 노출 (HTML onclick 및 자동 테스트용)
+  // 13. Firebase Cloud Firestore 익명 응답 수신함 동기화 (ant-school-9fcaa)
+  // ============================================================================
+  let fbAdminToken = '';
+  let fbAdminEmail = '';
+
+  function updateFirebaseInboxUI() {
+    const cfg = S.FirestoreClient.getConfig();
+    const projEl = document.getElementById('fb-project-label');
+    const apiInput = document.getElementById('fb-admin-apikey');
+    const authStatus = document.getElementById('fb-auth-status-text');
+    if (projEl) projEl.textContent = cfg.projectId || '미설정';
+    if (apiInput && !apiInput.value && cfg.apiKey) apiInput.value = cfg.apiKey;
+    if (authStatus) {
+      authStatus.textContent = fbAdminToken ? `로그인됨 (${fbAdminEmail})` : '미로그인';
+    }
+  }
+
+  async function signInFirebaseAdmin() {
+    const apiKey = (document.getElementById('fb-admin-apikey')?.value || '').trim();
+    const email = (document.getElementById('fb-admin-email')?.value || '').trim();
+    const password = (document.getElementById('fb-admin-password')?.value || '').trim();
+
+    if (apiKey) S.FirestoreClient.saveLocalApiKey(apiKey);
+    if (!email || !password) {
+      S.showToast('관리자 이메일과 비밀번호를 입력해 주세요.');
+      return;
+    }
+
+    const res = await S.FirestoreClient.signInAdmin(email, password, apiKey);
+    if (!res.ok) {
+      S.showToast(`Firebase 로그인 실패: ${res.error}`);
+      return;
+    }
+    fbAdminToken = res.idToken;
+    fbAdminEmail = res.email;
+    updateFirebaseInboxUI();
+    S.showToast('Firebase 관리자 로그인 성공. 익명 응답을 불러옵니다...');
+    await syncSubmissionsFromFirestore(false);
+  }
+
+  function signOutFirebaseAdmin() {
+    fbAdminToken = '';
+    fbAdminEmail = '';
+    updateFirebaseInboxUI();
+    S.showToast('Firebase 관리자 로그아웃되었습니다.');
+  }
+
+  function importFirestoreSubmissionDocs(docs) {
+    if (!Array.isArray(docs) || docs.length === 0) return { added: 0, updated: 0 };
+
+    // 동일 sessionKey에 대해 여러 단계(analyzed -> completed)가 저장된 경우 최신 1건으로 병합
+    const bySession = new Map();
+    docs.forEach((doc) => {
+      if (!doc || typeof doc.transcript !== 'string' || !doc.transcript.trim()) return;
+      const key = doc.sessionKey || doc._docId;
+      const prev = bySession.get(key);
+      if (!prev) {
+        bySession.set(key, doc);
+      } else {
+        const prevTime = String(prev.submittedAt || prev._createTime || '');
+        const currTime = String(doc.submittedAt || doc._createTime || '');
+        const preferCurr =
+          (doc.stage === 'completed' && prev.stage !== 'completed') ||
+          (doc.stage === prev.stage && currTime >= prevTime);
+        if (preferCurr) bySession.set(key, doc);
+      }
+    });
+
+    const snap = createUndoSnapshot();
+    let added = 0;
+    let updated = 0;
+
+    bySession.forEach((doc, sessionKey) => {
+      let sentences = [];
+      let codes = [];
+      try {
+        sentences = doc.sentencesJson ? JSON.parse(doc.sentencesJson) : [];
+      } catch (_) {}
+      try {
+        codes = doc.codesJson ? JSON.parse(doc.codesJson) : [];
+      } catch (_) {}
+
+      const existing = workspace.interviews.find(
+        (it) => it.firebaseSessionKey === sessionKey || (doc._docId && it.firebaseDocId === doc._docId)
+      );
+
+      if (existing) {
+        // 아직 관리자가 검토/확정하지 않은 '입력됨' 상태이고 더 최신 문서가 들어온 경우에만 내용 갱신
+        if (existing.status === '입력됨' && doc._docId !== existing.firebaseDocId && doc.stage === 'completed') {
+          existing.transcript = doc.transcript;
+          existing.sentences = Array.isArray(sentences) ? sentences : existing.sentences;
+          existing.codes = Array.isArray(codes) ? codes : existing.codes;
+          existing.firebaseDocId = doc._docId;
+          existing.updatedAt = new Date().toISOString();
+          updated += 1;
+        }
+        return;
+      }
+
+      const newId = getNextPseudonymId(workspace.interviews);
+      const created = migrateInterview(
+        {
+          id: S.generateId('intv'),
+          pseudonymId: newId,
+          speaker: newId,
+          schoolLevel: doc.schoolLevel || '중학교',
+          employment: doc.employment || '미입력',
+          career: doc.career || '미입력',
+          region: doc.region || '미입력',
+          interviewDate: doc.interviewDate || String(doc.submittedAt || '').slice(0, 10),
+          consentResearch: Boolean(doc.consentResearch),
+          consentQuote: Boolean(doc.consentQuote),
+          memo: `Firebase 온라인 익명 응답 (${doc.stage === 'completed' ? '분석 완료' : '1차 입력'})`,
+          transcript: doc.transcript,
+          sentences: Array.isArray(sentences) ? sentences : [],
+          codes: Array.isArray(codes) ? codes : [],
+          status: '입력됨',
+          anonymizedChecked: false,
+          firebaseDocId: doc._docId || '',
+          firebaseSessionKey: sessionKey
+        },
+        workspace.interviews
+      );
+      workspace.interviews.unshift(created);
+      added += 1;
+    });
+
+    if (added > 0 || updated > 0) {
+      recordHistory('Firebase 수신함', `익명 응답 동기화`, '-', `신규 ${added}건, 갱신 ${updated}건`, snap);
+      persistWorkspace(true);
+      renderInterviewList();
+    }
+
+    return { added, updated };
+  }
+
+  async function syncSubmissionsFromFirestore(silent = false) {
+    const statusEl = document.getElementById('fb-inbox-status');
+    if (statusEl && !silent) statusEl.textContent = 'Firebase(ant-school-9fcaa)에서 익명 응답을 확인하는 중...';
+
+    const res = await S.FirestoreClient.listSubmissions(fbAdminToken);
+    if (!res.ok) {
+      if (res.status === 401 || res.status === 403) {
+        if (statusEl) {
+          statusEl.textContent = '읽기 권한이 보호되어 있습니다. 아래 [Firebase 관리자 로그인 설정]에서 관리자 계정으로 로그인한 뒤 불러오세요.';
+        }
+        const details = document.getElementById('fb-auth-details');
+        if (details && !silent) details.open = true;
+        if (!silent) S.showToast('Firebase 관리자 로그인이 필요합니다.');
+      } else {
+        if (statusEl) statusEl.textContent = `Firebase 연결 오류: ${res.error}`;
+        if (!silent) S.showToast(`Firebase 불러오기 실패: ${res.error}`);
+      }
+      return res;
+    }
+
+    const { added, updated } = importFirestoreSubmissionDocs(res.items);
+    const totalRemote = res.items.length;
+    if (statusEl) {
+      statusEl.textContent = `Firebase 수신함 확인 완료 (${new Date().toLocaleTimeString('ko-KR')}) · 서버 응답 ${totalRemote}건 중 신규 ${added}건 수합됨.`;
+    }
+    if (!silent) {
+      S.showToast(
+        added > 0 || updated > 0
+          ? `Firebase에서 신규 익명 응답 ${added}건(갱신 ${updated}건)을 수합했습니다.`
+          : `새로 들어온 익명 응답이 없습니다 (서버 총 ${totalRemote}건).`
+      );
+    }
+    return { ok: true, added, updated, totalRemote };
+  }
+
+  // ============================================================================
+  // 14. 초기화 및 전역 노출 (HTML onclick 및 자동 테스트용)
   // ============================================================================
   window.addEventListener('DOMContentLoaded', () => {
     loadWorkspaceFromStorage();
     baseActors = S.parseTTLActors(workspace.ttlText);
     updateUndoHeaderButton();
     updateBackupAlertBanner();
+    updateFirebaseInboxUI();
     renderInterviewList();
 
     let unlocked = false;
@@ -2435,6 +2609,7 @@
     } catch (_) {}
     if (unlocked) {
       showAdminShell();
+      syncSubmissionsFromFirestore(true);
     } else {
       showAdminGate();
     }
@@ -2446,6 +2621,9 @@
     lockAdminGate,
     updateAdminAccessCode,
     handleUserSubmissionsUpload,
+    signInFirebaseAdmin,
+    signOutFirebaseAdmin,
+    syncSubmissionsFromFirestore,
     switchAdminTab,
     changeActiveInterviewStatus,
     createNewInterview,
@@ -2510,7 +2688,8 @@
       buildFullBackupPayload,
       applyBackupPayload,
       buildPublicExportData,
-      persistWorkspace
+      persistWorkspace,
+      importFirestoreSubmissionDocs
     }
   });
 })();

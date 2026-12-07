@@ -57,10 +57,15 @@
     employment: '미입력',
     career: '미입력',
     region: '미입력',
+    consentResearch: true,
+    consentQuote: false,
     transcript: '',
     sentences: [],
-    codes: []
+    codes: [],
+    sessionKey: S.generateId('anon')
   };
+  let lastSyncedSignature = '';
+  let lastSyncStatus = { state: 'idle', message: '분석을 시작하면 연구 데이터베이스에 자동 저장됩니다.' };
 
   // 공개 결과(public.json) 상태
   let publicData = null;
@@ -118,7 +123,10 @@
     userDraft.employment = document.getElementById('u-employment')?.value || '미입력';
     userDraft.career = document.getElementById('u-career')?.value || '미입력';
     userDraft.region = document.getElementById('u-region')?.value || '미입력';
+    userDraft.consentResearch = Boolean(document.getElementById('u-consent-research')?.checked);
+    userDraft.consentQuote = Boolean(document.getElementById('u-consent-quote')?.checked);
     userDraft.transcript = document.getElementById('u-transcript')?.value || '';
+    if (!userDraft.sessionKey) userDraft.sessionKey = S.generateId('anon');
     try {
       localStorage.setItem(USER_DRAFT_KEY, JSON.stringify(userDraft));
     } catch (_) {}
@@ -129,7 +137,95 @@
     document.getElementById('u-employment').value = userDraft.employment || '미입력';
     document.getElementById('u-career').value = userDraft.career || '미입력';
     document.getElementById('u-region').value = userDraft.region || '미입력';
+    const cr = document.getElementById('u-consent-research');
+    const cq = document.getElementById('u-consent-quote');
+    if (cr) cr.checked = userDraft.consentResearch !== false;
+    if (cq) cq.checked = Boolean(userDraft.consentQuote);
     document.getElementById('u-transcript').value = userDraft.transcript || '';
+  }
+
+  function updateCloudSyncUI(state, message) {
+    lastSyncStatus = { state, message };
+    const topBadge = document.getElementById('u-cloud-sync-badge');
+    const step3Text = document.getElementById('u-step3-sync-text');
+
+    if (topBadge) {
+      if (state === 'saving') {
+        topBadge.className = 'badge badge-review';
+        topBadge.textContent = 'Firebase 저장 중...';
+      } else if (state === 'saved') {
+        topBadge.className = 'badge badge-approved';
+        topBadge.textContent = '연구 DB 자동 저장 완료';
+      } else if (state === 'error') {
+        topBadge.className = 'badge badge-danger';
+        topBadge.textContent = 'DB 저장 실패 (파일 저장 가능)';
+      } else {
+        topBadge.className = 'badge badge-hold';
+        topBadge.textContent = '자동 저장 대기';
+      }
+    }
+    if (step3Text) {
+      step3Text.textContent = message;
+    }
+  }
+
+  async function autoSaveToFirestore(stageLabel, force = false) {
+    saveUserDraft();
+    if (!userDraft.transcript.trim()) return { ok: false, skipped: true };
+
+    const approvedCodes = getUserApprovedCodes();
+    const signature = JSON.stringify({
+      stage: stageLabel,
+      transcript: userDraft.transcript,
+      schoolLevel: userDraft.schoolLevel,
+      employment: userDraft.employment,
+      career: userDraft.career,
+      region: userDraft.region,
+      consentResearch: userDraft.consentResearch,
+      consentQuote: userDraft.consentQuote,
+      approved: approvedCodes.map((c) => [c.actorId, c.direction, c.systemLayer, c.quote])
+    });
+
+    if (!force && signature === lastSyncedSignature) {
+      return { ok: true, deduped: true };
+    }
+
+    updateCloudSyncUI('saving', '익명 응답을 연구 데이터베이스(Firebase)에 저장하는 중입니다...');
+
+    const payload = {
+      sessionKey: userDraft.sessionKey || S.generateId('anon'),
+      stage: stageLabel,
+      submittedAt: new Date().toISOString(),
+      interviewDate: new Date().toISOString().slice(0, 10),
+      schoolLevel: userDraft.schoolLevel,
+      employment: userDraft.employment,
+      career: userDraft.career,
+      region: userDraft.region,
+      consentResearch: Boolean(userDraft.consentResearch),
+      consentQuote: Boolean(userDraft.consentQuote),
+      transcript: userDraft.transcript,
+      sentencesJson: JSON.stringify(userDraft.sentences || []),
+      codesJson: JSON.stringify(userDraft.codes || []),
+      approvedCount: approvedCodes.length
+    };
+
+    const res = await S.FirestoreClient.createSubmission(payload);
+    if (res.ok) {
+      lastSyncedSignature = signature;
+      const tStr = new Date().toLocaleTimeString('ko-KR');
+      updateCloudSyncUI('saved', `Firebase에 익명 응답이 자동 저장되었습니다 (${tStr}).`);
+      return res;
+    } else {
+      updateCloudSyncUI(
+        'error',
+        `Firebase 저장에 실패했습니다 (${res.error || '네트워크 또는 규칙 확인 필요'}). 아래 [내 응답 파일(.json) 보관]으로 저장할 수 있습니다.`
+      );
+      return res;
+    }
+  }
+
+  function retryCloudAutoSave() {
+    autoSaveToFirestore('completed', true);
   }
 
   function onUserTranscriptInput(text) {
@@ -296,6 +392,8 @@
 
     userReviewFilter = 'all';
     goUserStep(2);
+    // 1단계 분석 시작 시 Firebase에 익명 응답 자동 저장
+    autoSaveToFirestore('analyzed', false);
   }
 
   function goUserStep(stepNum) {
@@ -313,7 +411,11 @@
       document.getElementById(`u-step-btn-${n}`).classList.toggle('active', n === stepNum);
     });
     if (stepNum === 2) renderUserStep2();
-    if (stepNum === 3) renderUserStep3();
+    if (stepNum === 3) {
+      renderUserStep3();
+      // 3단계 결과 진입 시 승인 코드 포함 최종본 Firebase 자동 저장
+      autoSaveToFirestore('completed', false);
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
@@ -864,6 +966,7 @@
     toggleUserShowAllActors,
     resetUserMapZoom,
     downloadAnonymousSubmissionJson,
+    retryCloudAutoSave,
     handleLocalPublicJsonUpload,
     switchPublicTab,
     renderPublicViews,
@@ -872,7 +975,9 @@
     __publicApi: {
       applyPublicData,
       getUserDraft: () => userDraft,
-      getUserApprovedCodes
+      getUserApprovedCodes,
+      autoSaveToFirestore,
+      getLastSyncStatus: () => lastSyncStatus
     }
   });
 })();

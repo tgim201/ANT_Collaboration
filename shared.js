@@ -754,6 +754,187 @@
     return zoom;
   }
 
+  // ============================================================================
+  // Cloud Firestore REST API & Firebase Auth 클라이언트 (ant-school-9fcaa)
+  // ============================================================================
+  const FB_ADMIN_APIKEY_STORAGE = 'ant_fb_admin_apikey_v1';
+
+  function getFirebaseConfig() {
+    const base = global.ANT_FIREBASE_CONFIG || { projectId: 'ant-school-9fcaa', apiKey: '' };
+    let storedKey = '';
+    try {
+      storedKey = localStorage.getItem(FB_ADMIN_APIKEY_STORAGE) || '';
+    } catch (_) {}
+    return {
+      projectId: (base.projectId || 'ant-school-9fcaa').trim(),
+      apiKey: (base.apiKey || storedKey || '').trim()
+    };
+  }
+
+  function saveLocalFirebaseApiKey(apiKey) {
+    try {
+      if (apiKey && apiKey.trim()) {
+        localStorage.setItem(FB_ADMIN_APIKEY_STORAGE, apiKey.trim());
+      } else {
+        localStorage.removeItem(FB_ADMIN_APIKEY_STORAGE);
+      }
+    } catch (_) {}
+  }
+
+  function toFirestoreValue(val) {
+    if (val === null || typeof val === 'undefined') return { nullValue: null };
+    if (typeof val === 'boolean') return { booleanValue: val };
+    if (typeof val === 'number') {
+      return Number.isInteger(val) ? { integerValue: String(val) } : { doubleValue: val };
+    }
+    if (typeof val === 'string') return { stringValue: val };
+    if (Array.isArray(val)) {
+      return { arrayValue: { values: val.map((item) => toFirestoreValue(item)) } };
+    }
+    if (typeof val === 'object') {
+      const fields = {};
+      Object.entries(val).forEach(([k, v]) => {
+        if (typeof v !== 'undefined') fields[k] = toFirestoreValue(v);
+      });
+      return { mapValue: { fields } };
+    }
+    return { stringValue: String(val) };
+  }
+
+  function fromFirestoreValue(fv) {
+    if (!fv || typeof fv !== 'object') return null;
+    if ('nullValue' in fv) return null;
+    if ('booleanValue' in fv) return Boolean(fv.booleanValue);
+    if ('integerValue' in fv) return parseInt(fv.integerValue, 10);
+    if ('doubleValue' in fv) return Number(fv.doubleValue);
+    if ('stringValue' in fv) return String(fv.stringValue);
+    if ('timestampValue' in fv) return String(fv.timestampValue);
+    if ('arrayValue' in fv) {
+      const vals = (fv.arrayValue && fv.arrayValue.values) || [];
+      return vals.map((v) => fromFirestoreValue(v));
+    }
+    if ('mapValue' in fv) {
+      const fields = (fv.mapValue && fv.mapValue.fields) || {};
+      const out = {};
+      Object.entries(fields).forEach(([k, v]) => {
+        out[k] = fromFirestoreValue(v);
+      });
+      return out;
+    }
+    return null;
+  }
+
+  function fromFirestoreDocument(doc) {
+    if (!doc || !doc.fields) return null;
+    const obj = {};
+    Object.entries(doc.fields).forEach(([k, v]) => {
+      obj[k] = fromFirestoreValue(v);
+    });
+    const parts = String(doc.name || '').split('/');
+    obj._docId = parts[parts.length - 1] || '';
+    obj._createTime = doc.createTime || '';
+    return obj;
+  }
+
+  const FirestoreClient = {
+    getConfig: getFirebaseConfig,
+    saveLocalApiKey: saveLocalFirebaseApiKey,
+
+    async createSubmission(payload) {
+      const cfg = getFirebaseConfig();
+      if (!cfg.projectId) return { ok: false, status: 0, error: 'Firebase projectId가 설정되지 않았습니다.' };
+      const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(cfg.projectId)}/databases/(default)/documents/submissions`;
+      const fields = {};
+      Object.entries(payload || {}).forEach(([k, v]) => {
+        if (typeof v !== 'undefined') fields[k] = toFirestoreValue(v);
+      });
+      try {
+        const resp = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ fields })
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok) {
+          return {
+            ok: false,
+            status: resp.status,
+            error: (data && data.error && data.error.message) || `HTTP ${resp.status}`
+          };
+        }
+        const docId = String(data.name || '').split('/').pop() || '';
+        return { ok: true, status: resp.status, docId };
+      } catch (err) {
+        return { ok: false, status: 0, error: String(err && err.message ? err.message : err) };
+      }
+    },
+
+    async signInAdmin(email, password, customApiKey) {
+      const cfg = getFirebaseConfig();
+      const apiKey = (customApiKey || cfg.apiKey || '').trim();
+      if (!apiKey) {
+        return { ok: false, error: 'Firebase 웹 API 키(apiKey)를 입력해 주세요.' };
+      }
+      const url = `https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${encodeURIComponent(apiKey)}`;
+      try {
+        const resp = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password, returnSecureToken: true })
+        });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok) {
+          return {
+            ok: false,
+            error: (data && data.error && data.error.message) || `로그인 실패 (HTTP ${resp.status})`
+          };
+        }
+        return { ok: true, idToken: data.idToken, email: data.email };
+      } catch (err) {
+        return { ok: false, error: String(err && err.message ? err.message : err) };
+      }
+    },
+
+    async listSubmissions(idToken) {
+      const cfg = getFirebaseConfig();
+      if (!cfg.projectId) return { ok: false, status: 0, items: [], error: 'projectId 없음' };
+      const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(cfg.projectId)}/databases/(default)/documents/submissions?pageSize=100`;
+      const headers = {};
+      if (idToken) headers['Authorization'] = `Bearer ${idToken}`;
+      try {
+        const resp = await fetch(url, { method: 'GET', headers });
+        const data = await resp.json().catch(() => ({}));
+        if (!resp.ok) {
+          return {
+            ok: false,
+            status: resp.status,
+            items: [],
+            error: (data && data.error && data.error.message) || `HTTP ${resp.status}`
+          };
+        }
+        const docs = Array.isArray(data.documents) ? data.documents : [];
+        const items = docs.map((d) => fromFirestoreDocument(d)).filter(Boolean);
+        return { ok: true, status: resp.status, items };
+      } catch (err) {
+        return { ok: false, status: 0, items: [], error: String(err && err.message ? err.message : err) };
+      }
+    },
+
+    async deleteSubmission(docId, idToken) {
+      const cfg = getFirebaseConfig();
+      if (!cfg.projectId || !docId) return { ok: false };
+      const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(cfg.projectId)}/databases/(default)/documents/submissions/${encodeURIComponent(docId)}`;
+      const headers = {};
+      if (idToken) headers['Authorization'] = `Bearer ${idToken}`;
+      try {
+        const resp = await fetch(url, { method: 'DELETE', headers });
+        return { ok: resp.ok, status: resp.status };
+      } catch (_) {
+        return { ok: false, status: 0 };
+      }
+    }
+  };
+
   global.ANTShared = {
     STORAGE_KEY_WORKSPACE,
     escapeHtml,
@@ -780,6 +961,7 @@
     getDirectionFill,
     getDirectionDashArray,
     computeLinkDirectionType,
-    renderConcentricMapSvg
+    renderConcentricMapSvg,
+    FirestoreClient
   };
 })(window);
