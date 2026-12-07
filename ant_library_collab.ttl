@@ -5,168 +5,192 @@
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
 <http://example.org/ant-library-collab> a owl:Ontology ;
-    rdfs:label "Actor-Network Theory (ANT) & Ecological System Ontology for School Library Collaborative Instruction" ;
-    rdfs:comment "사서교사-교과교사 협력 수업을 둘러싼 인간·비인간 행위자 네트워크 및 생태학적 체계 온톨로지" .
+    rdfs:label "브론펜브레너 생태체계이론 기반 사서교사 협력수업 온톨로지" ;
+    rdfs:comment "사서교사를 중심으로 협력수업을 돕거나 가로막는 요소를 다섯 체계로 분류. 2026-12 개정" .
 
-### Classes (체계 및 행위자 유형)
-:Actor a owl:Class ; rdfs:label "행위자 (Actant)" .
-:HumanActor a owl:Class ; rdfs:subClassOf :Actor ; rdfs:label "인간 행위자" .
-:NonHumanActor a owl:Class ; rdfs:subClassOf :Actor ; rdfs:label "비인간 행위자" .
+### 유형
+:Actor a owl:Class ; rdfs:label "영향 요소" .
+:HumanActor a owl:Class ; rdfs:subClassOf :Actor ; rdfs:label "사람·조직" .
+:NonHumanActor a owl:Class ; rdfs:subClassOf :Actor ; rdfs:label "공간·제도·환경" .
+:EcologicalSystem a owl:Class ; rdfs:label "생태 체계" .
+:Microsystem a owl:Class ; rdfs:subClassOf :EcologicalSystem ; rdfs:label "미시체계" ; rdfs:comment "나와 직접 만나는 사람과 공간: 사서교사가 직접 참여해 얼굴을 맞대고 상호작용하는 환경" .
+:Mesosystem a owl:Class ; rdfs:subClassOf :EcologicalSystem ; rdfs:label "중간체계" ; rdfs:comment "사람과 공간을 이어 주는 연결: 교과, 학년, 도서관 등 사서교사가 참여하는 환경들 사이의 연결" .
+:Exosystem a owl:Class ; rdfs:subClassOf :EcologicalSystem ; rdfs:label "외체계" ; rdfs:comment "밖에서 결정되어 영향을 주는 것: 사서교사가 직접 결정하지 못하지만 협력 여건에 영향을 주는 환경" .
+:Macrosystem a owl:Class ; rdfs:subClassOf :EcologicalSystem ; rdfs:label "거시체계" ; rdfs:comment "사회의 제도와 분위기: 법, 교육과정, 문화와 가치" .
+:Chronosystem a owl:Class ; rdfs:subClassOf :EcologicalSystem ; rdfs:label "시간체계" ; rdfs:comment "시간이 지나며 생기는 변화: 경력, 인사, 기술처럼 시간에 따른 전환과 변화" .
 
-:EcologicalSystem a owl:Class ; rdfs:label "생태 체계 층위" .
-:Microsystem a owl:Class ; rdfs:subClassOf :EcologicalSystem ; rdfs:label "미시체계" .
-:Mesosystem a owl:Class ; rdfs:subClassOf :EcologicalSystem ; rdfs:label "중간체계" .
-:Exosystem a owl:Class ; rdfs:subClassOf :EcologicalSystem ; rdfs:label "외체계" .
-:Macrosystem a owl:Class ; rdfs:subClassOf :EcologicalSystem ; rdfs:label "거시체계" .
-:Chronosystem a owl:Class ; rdfs:subClassOf :EcologicalSystem ; rdfs:label "시간체계" .
+### 속성
+:belongsToSystem a owl:ObjectProperty ; rdfs:domain :Actor ; rdfs:range :EcologicalSystem ; rdfs:label "소속 체계" .
+:interactsWith a owl:ObjectProperty ; rdfs:domain :Actor ; rdfs:range :Actor ; rdfs:label "관련 요소" .
+:replaces a owl:ObjectProperty ; rdfs:label "통합 전 요소" .
+:description a owl:DatatypeProperty ; rdfs:range xsd:string ; rdfs:label "쉬운 설명" .
+:keywords a owl:DatatypeProperty ; rdfs:range xsd:string ; rdfs:label "분석 사전용 표현" .
+:evidence a owl:DatatypeProperty ; rdfs:range xsd:string ; rdfs:label "분류 근거" .
 
-:TranslationStage a owl:Class ; rdfs:label "번역 4단계 (Callon's Translation)" .
-
-### Properties
-:belongsToSystem a owl:ObjectProperty ;
-    rdfs:domain :Actor ;
-    rdfs:range :EcologicalSystem ;
-    rdfs:label "소속 체계" .
-
-:interactsWith a owl:ObjectProperty ;
-    rdfs:domain :Actor ;
-    rdfs:range :Actor ;
-    rdfs:label "상호작용 / 결속 관계" .
-
-:conflictsWith a owl:ObjectProperty ;
-    rdfs:domain :Actor ;
-    rdfs:range :Actor ;
-    rdfs:label "갈등 / 저항 관계" .
-
-:isObligatoryPassagePoint a owl:DatatypeProperty ;
-    rdfs:domain :Actor ;
-    rdfs:range xsd:boolean ;
-    rdfs:label "의무통과점(OPP) 여부" .
-
-:roleType a owl:DatatypeProperty ;
-    rdfs:domain :Actor ;
-    rdfs:range xsd:string ;
-    rdfs:label "ANT 역할 (Mediator / Intermediary / BlackBox)" .
-
-:description a owl:DatatypeProperty ;
-    rdfs:domain :Actor ;
-    rdfs:range xsd:string ;
-    rdfs:label "행위자 정의 및 특성" .
-
-### 1. 미시체계 (Microsystem)
+### 미시체계 - 나와 직접 만나는 사람과 공간
 :TeacherLibrarian a :HumanActor ;
+    rdfs:label "사서교사" ;
     :belongsToSystem :Microsystem ;
-    :isObligatoryPassagePoint true ;
-    :roleType "Mediator" ;
-    :description "학교도서관과 독서교육 총괄의 주체로 협동과정의 리더이자 정보활용과 탐구학습을 촉진하는 핵심 행위자" ;
+    :description "분석의 중심. 협력에 대한 태도, 전문성, 협력 경험, 스스로 해낼 수 있다는 판단을 포함" ;
+    :keywords "사서교사, 협력 경험, 자신감, 전문성" ;
+    :evidence "김승희·박지홍(2019) 태도, 주관적 규범, 지각된 통제가능성, 협력 경험" ;
     :interactsWith :SubjectTeacher, :SchoolLibrary .
 
 :SubjectTeacher a :HumanActor ;
+    rdfs:label "교과·담임교사" ;
     :belongsToSystem :Microsystem ;
-    :roleType "Mediator" ;
-    :description "교과지식을 가지고 있으며 사서교사와 협동하여 교과 성취기준 기반 수업을 공동 설계하는 주체" ;
+    :description "함께 수업을 설계하고 운영하는 교사" ;
+    :keywords "교과교사, 교과 선생님, 담임, 국어 선생님, 사회 선생님, 과학 선생님" ;
+    :evidence "서울지역 고등학교 교과교사 인식 연구" ;
     :interactsWith :TeacherLibrarian, :SchoolLibrary .
 
-:SchoolLibrary a :NonHumanActor ;
+:Student a :HumanActor ;
+    rdfs:label "학생" ;
     :belongsToSystem :Microsystem ;
-    :isObligatoryPassagePoint true ;
-    :roleType "Mediator" ;
-    :description "학교교육정보자료의 중심지로 실물자료와 인적자료(사서교사 등)를 제공해 학생의 학습경험을 돕는 물리적·공간적·정보적 행위자" ;
-    :interactsWith :TeacherLibrarian, :SubjectTeacher .
+    :description "협력수업에 참여하는 학생의 관심, 준비도, 반응" ;
+    :keywords "학생, 아이들, 학습자" ;
+    :evidence "연구자 설정(추가 검토 필요)" ;
+    :interactsWith :SubjectTeacher .
 
-### 2. 중간체계 (Mesosystem)
-:GradeLevelCouncil a :HumanActor ;
-    :belongsToSystem :Mesosystem ;
-    :roleType "Intermediary" ;
-    :description "같은 학년의 교과교사들과 사서교사가 모여 학년 공통의 수업 일정과 학사 일정을 조율하는 공식 회의체" ;
-    :interactsWith :TeacherLibrarian, :SubjectTeacher .
-
-:PLC a :HumanActor ;
-    :belongsToSystem :Mesosystem ;
-    :isObligatoryPassagePoint true ;
-    :roleType "Mediator" ;
-    :description "전문적 학습공동체: 교과교사와 사서교사가 대등한 연구자로서 모여 교육과정 재구성과 융합 수업을 연구하는 교내 자발적 학습 조직" ;
-    :interactsWith :TeacherLibrarian, :SubjectTeacher .
-
-:StudentHome a :HumanActor ;
-    :belongsToSystem :Mesosystem ;
-    :roleType "Intermediary" ;
-    :description "도서관 자원봉사, 가정 독서 환경 조성, 학교도서관 행사 지원을 매개로 학교와 소통하는 보호자 조직" ;
-    :interactsWith :SchoolLibrary .
-
-:LibraryOperationCommittee a :HumanActor ;
-    :belongsToSystem :Mesosystem ;
-    :roleType "Intermediary" ;
-    :description "교원, 학부모, 지역사회 인사가 모여 도서관 운영 규정과 자료 구입을 심의하는 교내 법정 위원회" ;
-    :interactsWith :SchoolLibrary, :Principal .
-
-### 3. 외체계 (Exosystem)
 :Principal a :HumanActor ;
-    :belongsToSystem :Exosystem ;
-    :roleType "Mediator" ;
-    :description "도서관 협력수업의 학교 교육과정 반영, 교과 시수 인정, 관련 예산 집행을 최종 승인하는 결재권자" ;
+    rdfs:label "교장·교감" ;
+    :belongsToSystem :Microsystem ;
+    :description "협력수업에 대한 이해, 지지, 시수와 일정 배려" ;
+    :keywords "교장, 교감, 학교장, 관리자" ;
+    :evidence "Koh 등, Colvin 등(2024) 관리자 지원" ;
     :interactsWith :TeacherLibrarian, :SchoolOperationCommittee .
 
+:SchoolLibrary a :NonHumanActor ;
+    rdfs:label "학교도서관" ;
+    :belongsToSystem :Microsystem ;
+    :description "수업 공간, 장서, 기기, 이용 가능한 시간" ;
+    :keywords "학교도서관, 도서관, 장서, 자료실" ;
+    :evidence "송기호(2017) 도서관 환경 요인(후속 연구에서 재인용)" ;
+    :interactsWith :TeacherLibrarian, :SubjectTeacher .
+
+:PerformanceAssessment a :NonHumanActor ;
+    rdfs:label "수행평가·학생부 기록" ;
+    :belongsToSystem :Microsystem ;
+    :description "협력수업이 평가와 학생부 기록으로 이어지는 정도" ;
+    :keywords "수행평가, 과정중심평가, 루브릭, 학생부, 생기부, 생활기록부, 세특" ;
+    :evidence "연구자 설정(추가 검토 필요)" ;
+    :interactsWith :SubjectTeacher, :Student ;
+    :replaces :StudentRecord .
+
+
+### 중간체계 - 사람과 공간을 이어 주는 연결
+:CollaborationCulture a :HumanActor ;
+    rdfs:label "신뢰·협력 문화" ;
+    :belongsToSystem :Mesosystem ;
+    :description "사서교사 역할에 대한 이해, 동료 간 신뢰, 소통, 함께하려는 분위기" ;
+    :keywords "신뢰, 소통, 분위기, 역할 이해, 갈등, 협조" ;
+    :evidence "Koh 등, Montiel-Overall(2008) 학교 문화, 소통, 동기" ;
+    :interactsWith :TeacherLibrarian, :SubjectTeacher .
+
+:TimetableHours a :NonHumanActor ;
+    rdfs:label "협의 시간·시간표" ;
+    :belongsToSystem :Mesosystem ;
+    :description "함께 계획할 시간, 시간표 조율, 수업 시수, 업무 부담" ;
+    :keywords "시간표, 협의 시간, 시간 부족, 시간 내기, 수업 시수, 공강, 업무 과중" ;
+    :evidence "Montiel-Overall 협의 시간, Merga(2025) 공동 계획 시간 부족" ;
+    :interactsWith :SubjectTeacher, :TeacherLibrarian .
+
+:PLC a :HumanActor ;
+    rdfs:label "교사 모임·협의회" ;
+    :belongsToSystem :Mesosystem ;
+    :description "전문적 학습공동체, 학년·교과 협의회" ;
+    :keywords "전문적 학습공동체, 전학공, 학습공동체, 학년협의회, 교과협의회, 연구 모임" ;
+    :evidence "Montiel-Overall 협력 과정, 생태체계 교사 학습 연구" ;
+    :interactsWith :TeacherLibrarian, :SubjectTeacher ;
+    :replaces :GradeLevelCouncil .
+
+
+### 외체계 - 밖에서 결정되어 영향을 주는 것
 :SchoolOperationCommittee a :HumanActor ;
+    rdfs:label "학교 예산·운영 결정" ;
     :belongsToSystem :Exosystem ;
-    :roleType "Intermediary" ;
-    :description "학교 전체의 예산 배분과 학사 운영 방침을 심의·의결하여 도서관 지원 규모를 결정하는 최고 자치 기구" ;
-    :interactsWith :Principal, :SchoolLibrary .
+    :description "도서관 예산과 운영 방침을 정하는 위원회와 절차" ;
+    :keywords "예산, 도서 구입비, 학교운영위원회, 도서관운영위원회, 학운위" ;
+    :evidence "연구자 설정(추가 검토 필요)" ;
+    :interactsWith :Principal, :SchoolLibrary ;
+    :replaces :LibraryOperationCommittee .
 
 :OfficeOfEducation a :HumanActor ;
+    rdfs:label "교육청 지원" ;
     :belongsToSystem :Exosystem ;
-    :roleType "Mediator" ;
-    :description "사서교사 정원 배치, 협력수업 공모 사업 기획, 지원 예산 교부를 관할하는 교육행정 관청" ;
+    :description "공모 사업, 연수, 지원 예산, 지원센터" ;
+    :keywords "교육청, 지원청, 공모 사업, 연수" ;
+    :evidence "Koh 등 전문성 개발 기회" ;
     :interactsWith :Principal, :TeacherLibrarian .
 
-:PublicLibrary a :NonHumanActor ;
+:LibrarianStaffingPolicy a :NonHumanActor ;
+    rdfs:label "배치·고용 형태" ;
     :belongsToSystem :Exosystem ;
-    :roleType "Intermediary" ;
-    :description "학교도서관에 도서 상호대차, 단체 대출, 작가 초청 프로그램 연계 등을 제공하는 지역 기반 도서관 인프라" ;
-    :interactsWith :SchoolLibrary .
+    :description "사서교사 정원과 배치, 정규·기간제, 순회 근무" ;
+    :keywords "정원, 배치, 기간제, 계약, 정규직, 고용 불안, 순회" ;
+    :evidence "2025년 정규 사서교사 배치율 약 16%" ;
+    :interactsWith :TeacherLibrarian, :OfficeOfEducation ;
+    :replaces :EmploymentType .
 
-### 4. 거시체계 (Macrosystem)
+:PublicLibrary a :NonHumanActor ;
+    rdfs:label "학부모·지역 연계" ;
+    :belongsToSystem :Exosystem ;
+    :description "학부모 지원, 공공도서관, 지역 기관과의 연계" ;
+    :keywords "학부모, 가정, 명예사서, 공공도서관, 지역 도서관, 상호대차, 지역 기관" ;
+    :evidence "연구자 설정(추가 검토 필요)" ;
+    :interactsWith :SchoolLibrary ;
+    :replaces :StudentHome .
+
+
+### 거시체계 - 사회의 제도와 분위기
 :NationalCurriculum a :NonHumanActor ;
+    rdfs:label "교육과정·고교학점제" ;
     :belongsToSystem :Macrosystem ;
-    :isObligatoryPassagePoint true ;
-    :roleType "BlackBox" ;
-    :description "탐구 기반 학습, 융합 수업, 디지털 소양 교육을 국가 차원에서 의무화하는 표준 교육 지침(2022 개정 교육과정 등)" ;
-    :interactsWith :TeacherLibrarian, :SubjectTeacher, :PLC .
-
-:LibraryPromotionAct a :NonHumanActor ;
-    :belongsToSystem :Macrosystem ;
-    :roleType "BlackBox" ;
-    :description "학교도서관진흥법: 사서교사 배치, 학교도서관 시설 및 장서 기준을 국가가 법률로 강제하는 제도적 장치" ;
-    :interactsWith :TeacherLibrarian, :OfficeOfEducation .
+    :description "국가 교육과정의 탐구·융합 수업 요구와 고교학점제" ;
+    :keywords "교육과정, 성취기준, 2022 개정, 융합 수업, 고교학점제, 선택과목" ;
+    :evidence "교육과정 연계가 협력의 조건이라는 송기호 등의 논의" ;
+    :interactsWith :SubjectTeacher, :PLC ;
+    :replaces :HighSchoolCreditSystem, :CurriculumCycle .
 
 :CollegeEntrancePreoccupation a :NonHumanActor ;
+    rdfs:label "입시·진도 중심 문화" ;
     :belongsToSystem :Macrosystem ;
-    :roleType "BlackBox" ;
-    :description "입시주의: 지필평가 점수와 정답 암기만을 중시하여 도서관을 통한 탐구·협력 수업을 부차적인 것으로 밀어내는 사회적 풍토이자 저항 노드" ;
-    :conflictsWith :TeacherLibrarian, :SubjectTeacher, :SchoolLibrary .
+    :description "시험 점수와 진도를 우선해 탐구 수업을 미루는 분위기" ;
+    :keywords "입시, 수능, 진도, 지필평가, 시험" ;
+    :evidence "교과교사 연구에서 진도 부담이 미실시 이유로 응답됨" ;
+    :interactsWith :SubjectTeacher, :Student .
 
-:KnowledgeInformationSociety a :NonHumanActor ;
+:LibraryPromotionAct a :NonHumanActor ;
+    rdfs:label "학교도서관 법·제도" ;
     :belongsToSystem :Macrosystem ;
-    :roleType "Mediator" ;
-    :description "지식정보사회: 정보의 단순 소유보다 정보를 탐색·비판·활용하는 역량을 핵심 경쟁력으로 보는 현대 사회의 시대적 이념" ;
-    :interactsWith :TeacherLibrarian, :NationalCurriculum .
+    :description "학교도서관진흥법과 교원 정원 제도, 국가의 독서교육 정책" ;
+    :keywords "진흥법, 학교도서관진흥법, 교원 정원 제도, 독서교육 정책" ;
+    :evidence "학교도서관진흥법, 송기호(2017) 제도 요인" ;
+    :interactsWith :LibrarianStaffingPolicy .
 
-### 5. 시간체계 (Chronosystem)
+
+### 시간체계 - 시간이 지나며 생기는 변화
 :CareerLifeCycle a :NonHumanActor ;
+    rdfs:label "경력과 협력 경험의 축적" ;
     :belongsToSystem :Chronosystem ;
-    :roleType "Mediator" ;
-    :description "교직 생애주기: 초임기의 단독 업무 적응에서 출발하여 경력 축적에 따라 타 교과 교사와의 협력 범위를 점진적으로 넓혀가는 사서교사의 경력 발달 단계" ;
+    :description "초임에서 경력이 쌓이며, 또는 협력을 거듭하며 달라지는 변화" ;
+    :keywords "초임, 신규, 경력, 작년, 올해부터, 해마다" ;
+    :evidence "김승희·박지홍(2019) 협력 경험에 따른 차이(시간 변화는 연구자 설정)" ;
     :interactsWith :TeacherLibrarian .
 
-:DigitalTransformation a :NonHumanActor ;
+:PersonnelTransfer a :NonHumanActor ;
+    rdfs:label "인사이동·담당자 교체" ;
     :belongsToSystem :Chronosystem ;
-    :isObligatoryPassagePoint true ;
-    :roleType "Mediator" ;
-    :description "인쇄 매체 중심의 서가 환경에서 클라우드, 에듀테크, 생성형 AI 도구 중심으로 정보 환경이 급변하는 기술적 분기점" ;
-    :interactsWith :SchoolLibrary, :TeacherLibrarian, :SubjectTeacher .
+    :description "전근, 계약 만료, 관리자나 동료 교체로 끊기거나 새로 시작되는 협력" ;
+    :keywords "인사이동, 전근, 전보, 계약 만료, 새로 부임, 바뀌" ;
+    :evidence "연구자 설정(추가 검토 필요)" ;
+    :interactsWith :SubjectTeacher, :Principal .
 
-:CurriculumCycle a :NonHumanActor ;
+:DigitalTransformation a :NonHumanActor ;
+    rdfs:label "디지털·AI 환경 변화" ;
     :belongsToSystem :Chronosystem ;
-    :roleType "Intermediary" ;
-    :description "2015, 2022 등 주기적으로 국가 교육 기조가 바뀌며 협력수업의 방향성과 평가 방식이 재편되는 정책적 주기" ;
-    :interactsWith :NationalCurriculum .
+    :description "에듀테크와 생성형 AI 확산으로 달라지는 정보 환경과 수업 요구" ;
+    :keywords "디지털, 에듀테크, 태블릿, 생성형 AI, 챗GPT, 인공지능, 팩트체크" ;
+    :evidence "교육과정·기술 환경이 접근에 영향(협력 모형 연구)" ;
+    :interactsWith :SchoolLibrary, :SubjectTeacher ;
+    :replaces :GenerativeAI, :KnowledgeInformationSociety .

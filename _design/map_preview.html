@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>협력수업 관계망 지도 시안 (예시 자료)</title>
+<style>
+  :root{--help:#2563eb;--help-bg:#eff6ff;--block:#ea580c;--block-bg:#fff7ed;--both:#7c3aed;--both-bg:#f5f3ff;--ink:#0f172a;--sub:#526077;--line:#e2e8f0}
+  *{box-sizing:border-box}
+  body,button{word-break:keep-all;overflow-wrap:break-word}
+  h1,h2,h3,p{text-wrap:balance}
+  .nb{display:inline-block}
+  body{margin:0;background:#f8fafc;color:var(--ink);font-family:system-ui,"Noto Sans KR","Noto Sans CJK KR",sans-serif;line-height:1.5}
+  main{max-width:1100px;margin:0 auto;padding:18px 14px 40px}
+  h1{font-size:1.3rem;margin:0}
+  .sample{color:var(--sub);font-size:.9rem;margin:2px 0 14px}
+  .cards{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .card{background:#fff;border:1px solid var(--line);border-top:5px solid;border-radius:14px;padding:12px 14px}
+  .card.help{border-top-color:var(--help)} .card.block{border-top-color:var(--block)}
+  .card h2{font-size:1rem;margin:0 0 8px}
+  .rank{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;padding:4px 0;font:inherit;cursor:pointer;text-align:left}
+  .rank span:first-child{flex:0 0 10em;font-weight:600;font-size:.93rem}
+  .bar{flex:1;height:10px;border-radius:5px;background:#f1f5f9;overflow:hidden}
+  .bar i{display:block;height:100%;border-radius:5px}
+  .help .bar i{background:var(--help)} .block .bar i{background:var(--block)}
+  .rank b{font-size:.85rem;color:var(--sub);min-width:2.4em;text-align:right}
+  .tools{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 8px}
+  .tools button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 13px;font:inherit;font-size:.88rem;cursor:pointer;white-space:nowrap}
+  .tools button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+  .stage{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+  svg{display:block;width:100%;height:auto}
+  .ring{stroke:#cbd5e1;stroke-width:1;transition:opacity .2s}
+  .ringlabel{paint-order:stroke;stroke:#fff;stroke-width:4px;font-size:13px;fill:var(--sub);text-anchor:middle;font-weight:700}
+  .side{font-size:17px;font-weight:800;opacity:.9}
+  .link{fill:none;stroke-width:1.6;transition:opacity .2s,stroke-width .2s}
+  .node{cursor:pointer;transition:opacity .2s;outline:none}
+  .node text.name{font-size:14px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+  .node:focus-visible circle.dot{stroke:var(--ink);stroke-width:4}
+  .dim{opacity:.1}
+  .lit.link{stroke-width:3}
+  .lit .halo{opacity:.35}
+  .halo{opacity:0;transition:opacity .2s}
+  #panel{background:#fff;border:1px solid var(--line);border-left:6px solid var(--ink);border-radius:12px;padding:12px 16px;margin-top:10px;min-height:76px}
+  #panel strong{font-size:1.05rem}
+  .legend{display:flex;flex-wrap:wrap;gap:4px 18px;list-style:none;padding:0;font-size:.85rem;color:var(--sub);margin:10px 0 0}
+  .legend li{white-space:nowrap}
+  .list{display:none}
+  @media (max-width:640px){
+    .cards{grid-template-columns:1fr}
+    .tools{display:grid;grid-template-columns:repeat(6,1fr)}
+    .tools button{grid-column:span 2;padding:7px 4px}
+    .tools button:nth-child(-n+3){grid-column:span 2}
+    .tools button:nth-child(n+7){grid-column:span 3}
+    .legend{display:block}
+    .legend li{white-space:normal;margin-bottom:3px}
+  }
+  @media (max-width:860px){
+    .stage{display:none}
+    .list{display:block}
+    .list h3{font-size:.95rem;margin:14px 0 6px}
+    .list button{margin:0 6px 6px 0;border-radius:999px;border:2px solid;padding:6px 12px;font:inherit;font-size:.9rem;background:#fff}
+    .list button.dim{opacity:.3}
+  }
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <h1>나의 협력수업 지도</h1>
+  <p class="sample"><span class="nb">디자인 시안입니다.</span> <span class="nb">숫자와 내용은 <b>예시 자료</b>입니다.</span></p>
+
+  <div class="cards">
+    <section class="card help"><h2>＋ 협력에 힘이 되는 것</h2><div id="topHelp"></div></section>
+    <section class="card block"><h2>－ 협력을 어렵게 하는 것</h2><div id="topBlock"></div></section>
+  </div>
+
+  <div class="tools" id="tools"></div>
+  <div class="stage"><svg id="map" viewBox="0 0 1100 720" aria-label="협력수업 관계망 지도"></svg></div>
+  <div class="list" id="list"></div>
+  <div id="panel" aria-live="polite"></div>
+  <ul class="legend">
+    <li>＋ 파랑: 힘이 됨</li>
+    <li>－ 주황: 어렵게 함</li>
+    <li>± 보라: 둘 다</li>
+    <li>원이 클수록 자주 언급</li>
+    <li>중심에서 멀수록 바깥 체계</li>
+    <li>언급 횟수는 영향의 크기가 아님</li>
+  </ul>
+</main>
+<script>
+const SYS=[
+ ['micro','직접 만남','미시체계',.36,'#eef2ff'],
+ ['meso','연결','중간체계',.52,'#f8fafc'],
+ ['exo','바깥 결정','외체계',.68,'#f0fdfa'],
+ ['macro','제도·분위기','거시체계',.83,'#fefce8'],
+ ['chrono','시간 변화','시간체계',.98,'#fdf2f8']];
+// [name, system, helped count, blocked count]  (example data only)
+const DATA=[
+ ['교과·담임교사','micro',5,1],['학교도서관','micro',4,0],['학생','micro',2,2],['교장·교감','micro',2,0],
+ ['교사 모임·협의회','meso',4,0],['협의 시간·시간표','meso',0,6],['신뢰·협력 문화','meso',3,0],
+ ['교육청 지원','exo',2,0],['배치·고용 형태','exo',0,3],['예산·운영 결정','exo',0,2],
+ ['교육과정·고교학점제','macro',2,1],['입시·진도 문화','macro',0,5],
+ ['디지털·AI 변화','chrono',3,0],['인사이동','chrono',0,2]];
+
+const nodes=DATA.map(([name,sys,h,b],i)=>{
+  const kind=b===0?'help':h===0?'block':h/(h+b)>=.75?'help':b/(h+b)>=.75?'block':'both';
+  return {i,name,sys,h,b,kind,n:h+b};
+});
+const COLOR={help:'var(--help)',block:'var(--block)',both:'var(--both)'};
+const SIGN={help:'＋',block:'－',both:'±'};
+const WORD={help:'힘이 되는 편',block:'어렵게 하는 편',both:'힘도 되고 어렵게도 함'};
+const CX=550,CY=352,RX=430,RY=326;
+const NS='http://www.w3.org/2000/svg';
+const el=(tag,attrs,parent,text)=>{const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!=null)e.textContent=text;if(parent)parent.appendChild(e);return e};
+const svg=document.getElementById('map');
+const ratio=k=>SYS.find(s=>s[0]===k)[3];
+
+// side = effect, distance = system. Screen angles in degrees (0 = right, 90 = down).
+const SECTOR={help:[122,238],block:[-58,58],both:[68,112]};
+for(const kind in SECTOR){
+  const group=nodes.filter(n=>n.kind===kind).sort((a,b)=>ratio(a.sys)-ratio(b.sys)||a.i-b.i);
+  const [from,to]=SECTOR[kind];
+  // interleave rows so that neighbours in angle sit on different rings
+  const order=[];group.forEach((n,i)=>i%2?order.push(n):order.unshift(n));
+  order.forEach((n,i)=>{
+    const a=(from+(to-from)*(i+.5)/order.length)*Math.PI/180;
+    n.x=CX+RX*ratio(n.sys)*Math.cos(a); n.y=CY+RY*ratio(n.sys)*Math.sin(a);
+    n.r=13+Math.min(n.n,8)*1.6;
+  });
+}
+
+
+// push apart any two factors that would overlap, keeping each near its own ring and side
+const wid=n=>Math.max(n.name.length*13,n.r*2)+10;
+for(let it=0;it<600;it++){
+  let moved=false;
+  for(let i=0;i<nodes.length;i++){
+    const a=nodes[i];
+    for(let j=i+1;j<nodes.length;j++){
+      const b=nodes[j];
+      const ox=(wid(a)+wid(b))/2-Math.abs(a.x-b.x);
+      const top=n=>n.y-n.r, bot=n=>n.y+n.r+22;
+      const oy=Math.min(bot(a),bot(b))-Math.max(top(a),top(b))+4;
+      if(ox>0&&oy>0){
+        moved=true;
+        if(oy<ox){const d=(a.y<=b.y?-1:1)*oy*.3;a.y+=d;b.y-=d}
+        else{const d=(a.x<=b.x?-1:1)*ox*.3;a.x+=d;b.x-=d}
+      }
+    }
+    // keep clear of the centre circle
+    const dx=a.x-CX,dy=a.y-CY,d=Math.hypot(dx,dy),min=40+a.r+14;
+    if(d<min){a.x=CX+dx/d*min;a.y=CY+dy/d*min}
+  }
+  if(!moved)break;
+  if(it<450)nodes.forEach(n=>{
+    const px=(n.x-CX)/RX,py=(n.y-CY)/RY,now=Math.hypot(px,py),want=ratio(n.sys);
+    const k=1+(want/now-1)*.08;n.x=CX+px*k*RX;n.y=CY+py*k*RY;
+  });
+  nodes.forEach(n=>{
+    n.x=Math.max(wid(n)/2,Math.min(1100-wid(n)/2,n.x));n.y=Math.max(n.r+6,Math.min(720-n.r-24,n.y));
+    if(n.kind==='help')n.x=Math.min(n.x,CX-80); if(n.kind==='block')n.x=Math.max(n.x,CX+80);
+  });
+}
+
+[...SYS].reverse().forEach(([k,plain,formal,r,fill])=>{
+  el('ellipse',{cx:CX,cy:CY,rx:RX*r+34,ry:RY*r+24,fill,class:'ring','data-sys':k},svg);
+});
+SYS.forEach(([k,plain,formal,r])=>{
+  el('text',{x:CX,y:CY-RY*r-6,class:'ringlabel'},svg,plain);
+});
+el('text',{x:24,y:34,class:'side',fill:'#2563eb'},svg,'＋ 힘이 되는 쪽');
+el('text',{x:1076,y:34,class:'side',fill:'#ea580c','text-anchor':'end'},svg,'어렵게 하는 쪽 －');
+
+nodes.forEach(n=>{
+  const mx=(CX+n.x)/2, my=(CY+n.y)/2-(n.x<CX?18:n.x>CX?-18:0);
+  n.link=el('path',{d:`M${CX},${CY} Q${mx},${my} ${n.x},${n.y}`,class:'link',stroke:COLOR[n.kind],
+    'stroke-dasharray':n.kind==='block'?'7 5':n.kind==='both'?'9 4 2 4':'none','stroke-opacity':.7},svg);
+});
+const me=el('g',{},svg);
+el('circle',{cx:CX,cy:CY,r:40,fill:'#0f172a'},me);
+el('text',{x:CX,y:CY+5,'text-anchor':'middle',fill:'#fff','font-size':15,'font-weight':800},me,'사서교사');
+
+nodes.forEach(n=>{
+  const g=n.g=el('g',{class:'node',tabindex:0,role:'button','aria-label':`${n.name}, ${WORD[n.kind]}`},svg);
+  el('circle',{cx:n.x,cy:n.y,r:n.r+9,fill:COLOR[n.kind],class:'halo'},g);
+  el('circle',{cx:n.x,cy:n.y,r:n.r,fill:COLOR[n.kind],stroke:'#fff','stroke-width':3,class:'dot'},g);
+  el('text',{x:n.x,y:n.y+6,'text-anchor':'middle',fill:'#fff','font-size':17,'font-weight':800},g,SIGN[n.kind]);
+  el('text',{x:n.x,y:n.y+n.r+16,'text-anchor':'middle',class:'name'},g,n.name);
+  g.addEventListener('click',e=>{e.stopPropagation();pick(n)});
+  g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick(n)}});
+});
+
+const list=document.getElementById('list');
+for(const kind of ['help','block','both']){
+  const h=document.createElement('h3');h.textContent=`${SIGN[kind]} ${WORD[kind]}`;list.appendChild(h);
+  nodes.filter(n=>n.kind===kind).sort((a,b)=>b.n-a.n).forEach(n=>{
+    const b=document.createElement('button');b.textContent=`${n.name} · ${n.n}번`;b.style.borderColor=COLOR[kind];
+    b.onclick=()=>pick(n);n.chip=b;list.appendChild(b);
+  });
+}
+
+for(const [id,key] of [['topHelp','h'],['topBlock','b']]){
+  const top=nodes.filter(n=>n[key]>0).sort((a,b)=>b[key]-a[key]).slice(0,3), max=top[0][key];
+  top.forEach(n=>{
+    const b=document.createElement('button');b.className='rank';
+    b.innerHTML=`<span>${n.name}</span><span class="bar"><i style="width:${n[key]/max*100}%"></i></span><b>${n[key]}번</b>`;
+    b.onclick=()=>pick(n);document.getElementById(id).appendChild(b);
+  });
+}
+
+const panel=document.getElementById('panel');
+function paint(test){
+  nodes.forEach(n=>{
+    const on=!test||test(n);
+    for(const e of [n.g,n.link,n.chip]){e.classList.toggle('dim',!on)}
+    n.g.classList.toggle('lit',!!test&&on);n.link.classList.toggle('lit',!!test&&on);
+  });
+}
+let picked=null;
+function press(id){document.querySelectorAll('#tools button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===id))}
+function reset(){
+  picked=null;press('all');paint(null);panel.style.borderLeftColor='var(--ink)';
+  panel.innerHTML='<strong>요소를 눌러 보세요.</strong><br><span class="nb">선택한 요소만 빛나고,</span> <span class="nb">설명이 여기에 나옵니다.</span>';
+}
+function pick(n){
+  if(picked===n)return reset();
+  picked=n;press('');paint(m=>m===n);panel.style.borderLeftColor=COLOR[n.kind];
+  const s=SYS.find(s=>s[0]===n.sys);
+  panel.innerHTML=`<strong>${SIGN[n.kind]} ${n.name}</strong><br><span class="nb">${s[1]} (${s[2]})</span><br><span class="nb">힘이 됨 ${n.h}번 ·</span> <span class="nb">어렵게 함 ${n.b}번</span><br><b style="color:${COLOR[n.kind]}">→ ${WORD[n.kind]}</b>`;
+}
+const filters=[['all','전체',null],['help','＋ 힘 되는 것만',n=>n.h>0],['block','－ 어려운 것만',n=>n.b>0],
+  ...SYS.map(s=>[s[0],s[1],n=>n.sys===s[0]])];
+filters.forEach(([id,label,test])=>{
+  const b=document.createElement('button');b.textContent=label;b.dataset.id=id;
+  b.onclick=()=>{
+    if(!test)return reset();
+    picked=null;press(id);paint(test);
+    const hit=nodes.filter(test);
+    panel.style.borderLeftColor=COLOR[id]||'var(--ink)';
+    panel.innerHTML=`<strong>${label}</strong><br>${hit.map(n=>`<span class="nb">${SIGN[n.kind]} ${n.name}</span>`).join(' · ')||'아직 언급이 없습니다.'}`;
+  };
+  document.getElementById('tools').appendChild(b);
+});
+svg.addEventListener('click',reset);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')reset()});
+reset();
+</script>
+</body>
+</html>

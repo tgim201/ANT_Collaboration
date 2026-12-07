@@ -4,17 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>학교도서관 협력수업 나의 상황 분석하기</title>
-  <script src="https://d3js.org/d3.v7.min.js"></script>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
 
-  <!-- 상단 헤더 (일반 이용자 집중 화면 — 관리자 버튼 노출 최소화) -->
+  <!-- 상단 헤더 -->
   <header class="site-header no-print">
     <div class="header-inner">
       <div>
         <h1 class="brand-title">학교도서관 협력수업 관계망 탐색기</h1>
-        <p class="brand-sub">로그인 없이 익명으로 나의 학교 현장 이야기를 쓰고, 협력을 돕거나 가로막는 요인을 바로 확인해 보세요.</p>
+        <p class="brand-sub"><span class="nb">로그인 없이 나의 학교 현장 이야기를 쓰고,</span> <span class="nb">협력을 돕거나 어렵게 하는 요인을 바로 확인해 보세요.</span></p>
       </div>
       <div class="header-actions">
         <button type="button" id="main-mode-write" class="btn btn-sm btn-primary" onclick="switchUserMainMode('write')">나의 상황 분석하기</button>
@@ -24,14 +23,14 @@
   </header>
 
   <div class="storage-notice-bar no-print">
-    작성하신 익명 경험담과 분석 결과는 연구 분석을 위해 데이터베이스에 안전하게 자동 저장됩니다. (타인의 응답은 열람할 수 없으며, 실명·학교명은 빼고 적어 주세요.)
-    <span id="u-cloud-sync-badge" class="badge badge-hold" style="margin-left: 8px;">자동 저장 대기</span>
+    <span id="u-storage-notice-text"><span class="nb">연구 참여에 동의하지 않으면</span> <span class="nb">작성 내용은 이 브라우저 안에서만 분석되며 외부로 전송되지 않습니다.</span></span>
+    <span id="u-cloud-sync-badge" class="badge badge-hold" style="margin-left: 8px;">이 브라우저에서만 분석 (전송 안 함)</span>
   </div>
 
   <main class="main-container">
 
     <!-- =====================================================
-         모드 A: 일반 이용자 익명 작성 & 자가 분석 (기본 화면)
+         모드 A: 일반 이용자 작성 & 자가 분석 (기본 화면)
     ====================================================== -->
     <section id="user-mode-write">
 
@@ -57,34 +56,34 @@
       <div id="u-step-panel-1">
         <div class="card">
           <h2 class="card-title">1. 나의 학교도서관 협력수업 이야기 쓰기 (익명)</h2>
-          <p class="card-desc">이론을 몰라도 괜찮습니다. 겪으신 수업 경험이나 고민을 평소 말투 그대로 자유롭게 적어 주세요.</p>
+          <p class="card-desc"><span class="nb">어려운 용어를 몰라도 괜찮습니다.</span> <span class="nb">겪으신 수업 경험이나 고민을 평소 말투 그대로 자유롭게 적어 주세요.</span></p>
 
           <div class="notice-box" role="note">
-            <strong>익명 작성 안내:</strong> 본인과 동료의 실명, 학교명, 연락처 등 개인을 알아볼 수 있는 정보는 빼고 적어 주세요.
+            <strong>익명 작성 안내:</strong> <span class="nb">본인과 동료의 실명, 학교명, 연락처 등</span> <span class="nb">개인을 알아볼 수 있는 정보는 빼고 적어 주세요.</span>
           </div>
 
           <!-- 최소 작성 요소 가이드 -->
           <div class="guide-grid-box">
             <div class="guide-grid-header">
-              <strong>이런 내용을 담아 3~5문장 이상 적으면 관계망이 더 또렷하게 분석됩니다 (최소 권장 요소)</strong>
+              <strong><span class="nb">이런 내용을 담아 3~5문장 이상 적으면</span> <span class="nb">결과가 더 또렷하게 정리됩니다 (권장 요소)</span></strong>
               <span id="live-guide-status" class="badge badge-hold">작성 대기 중</span>
             </div>
             <div class="guide-checklist">
               <div id="guide-chk-who" class="guide-chip">
                 <div class="guide-chip-title">1) 함께한 사람 · 주체</div>
-                <div class="guide-chip-desc">예: 사서교사, 교과교사, 학생, 교장선생님, 학부모</div>
+                <div class="guide-chip-desc">예: 사서교사, 교과·담임교사, 국어 선생님, 학생, 교장·교감, 학부모</div>
               </div>
               <div id="guide-chk-help" class="guide-chip">
                 <div class="guide-chip-title">2) 도움이 된 모임 · 공간 · 도구</div>
-                <div class="guide-chip-desc">예: 전문적 학습공동체, 학교도서관, 수행평가, 생성형 AI, 에듀테크, 교육과정</div>
+                <div class="guide-chip-desc">예: 교사 모임·협의회, 학교도서관, 수행평가·학생부, 디지털·AI, 교육과정</div>
               </div>
               <div id="guide-chk-hinder" class="guide-chip">
                 <div class="guide-chip-title">3) 수업을 가로막은 어려움 · 조건</div>
-                <div class="guide-chip-desc">예: 협의 시간·시간표 부족, 입시·진도 압박, 예산, 기간제·인사이동</div>
+                <div class="guide-chip-desc">예: 협의 시간·시간표 부족, 입시·진도 압박, 예산, 배치·고용 형태, 인사이동</div>
               </div>
               <div id="guide-chk-change" class="guide-chip">
                 <div class="guide-chip-title">4) 결과나 바뀐 점 (선택)</div>
-                <div class="guide-chip-desc">예: 역할 분담, 학년 전체 확산, 학생 탐구 변화, 생기부 기록</div>
+                <div class="guide-chip-desc">예: 신뢰·협력 문화, 역할 분담, 학년 전체 확산, 학생 탐구 변화</div>
               </div>
             </div>
           </div>
@@ -136,31 +135,43 @@
 
           <!-- 익명 인터뷰 입력칸 -->
           <div class="form-field">
-            <label for="u-transcript" class="form-label">나의 현장 이야기 (인터뷰 입력칸)</label>
+            <label for="u-transcript" class="form-label">나의 현장 이야기</label>
             <textarea
               id="u-transcript"
               class="textarea-input"
-              placeholder="예시: 올해 전문적 학습공동체에서 국어 교과교사와 함께 수행평가 탐구 수업을 설계했습니다. 학교도서관 자료와 생성형 AI 팩트체크 활동이 학생들의 참여를 크게 도왔습니다. 다만 시간표가 빠듯해 협의할 시간이 부족했고, 시험 진도 압박도 부담이 되었습니다."
+              placeholder="예시: 올해 전문적 학습공동체에서 국어 선생님과 함께 수행평가 탐구 수업을 설계했습니다. 학교도서관 자료와 생성형 AI 팩트체크 활동이 학생들의 참여를 크게 도왔습니다. 다만 시간표가 빠듯해 협의할 시간을 내기가 어려웠고, 시험 진도 압박도 부담이 되었습니다."
               oninput="onUserTranscriptInput(this.value)"
             ></textarea>
           </div>
 
           <!-- 실명·학교명 자동 감지 경고 (있을 때만 표시) -->
-          <div id="u-pii-warning" class="notice-box is-danger hidden" style="margin-top: 10px;"></div>
+          <div id="u-pii-warning" class="notice-box is-danger hidden" style="margin-top: 10px;" role="alert"></div>
 
-          <!-- 연구 참여 및 인용 공개 동의 (선택 체크) -->
-          <div class="checkbox-row" style="margin-top: 12px; margin-bottom: 0;">
-            <label class="checkbox-label" style="font-size: 0.9rem;">
-              <input type="checkbox" id="u-consent-research" checked onchange="saveUserDraft()" />
-              <span>익명화된 내 응답을 연구 분석에 활용하는 데 동의합니다.</span>
+          <!-- 연구 참여 안내 -->
+          <div class="research-info-box" role="region" aria-label="연구 참여 안내">
+            <strong><span class="nb">연구 참여 안내</span> <span class="nb">(동의는 선택 사항이며, 동의하지 않아도 모든 분석과 결과 보기를 이용할 수 있습니다)</span></strong>
+            <ul>
+              <li><strong>연구자:</strong> [연구자명] ([소속 기관 / 연락처])</li>
+              <li><strong>연구 목적:</strong> 학교도서관 협력수업을 돕거나 어렵게 하는 현장 요인을 파악하여 실천적 지원 방안을 모색합니다.</li>
+              <li><strong>저장되는 항목:</strong> 아래 연구 참여에 동의하신 경우에만 학교급, 선택 배경 정보, 작성한 익명 이야기, 확인한 요인, 응답 번호가 연구 보관함에 저장됩니다.</li>
+              <li><strong>보관 기간:</strong> [보관 기간] (목적 달성 후 안전하게 파기)</li>
+              <li><strong>삭제 요청 방법:</strong> 분석 결과 화면에 표시되는 <strong>응답 번호</strong>를 [연구자 연락처]로 알려 주시면 해당 응답을 삭제해 드립니다.</li>
+            </ul>
+          </div>
+
+          <!-- 연구 참여 및 인용 공개 동의 (기본 해제 · 명시적 선택 시에만 전송) -->
+          <div class="checkbox-row" style="margin-top: 8px; margin-bottom: 0;">
+            <label class="checkbox-label" style="font-size: 0.92rem;">
+              <input type="checkbox" id="u-consent-research" onchange="onConsentChange()" />
+              <span>(선택) 익명화된 내 응답을 연구 분석용 보관함에 저장하는 데 동의합니다.</span>
             </label>
-            <label class="checkbox-label" style="font-size: 0.9rem;">
-              <input type="checkbox" id="u-consent-quote" onchange="saveUserDraft()" />
-              <span>익명 처리된 일부 문장의 연구 인용 공개에 동의합니다.</span>
+            <label id="u-consent-quote-label" class="checkbox-label is-disabled" style="font-size: 0.92rem;">
+              <input type="checkbox" id="u-consent-quote" disabled onchange="onConsentChange()" />
+              <span>(선택) 익명 처리된 일부 문장의 연구 인용 공개에 동의합니다. (연구 참여 동의 시 선택 가능)</span>
             </label>
           </div>
 
-          <!-- 하단 액션: 보조 버튼 + 유일한 주요 버튼 -->
+          <!-- 하단 액션 -->
           <div class="action-bar">
             <div class="btn-group">
               <select id="u-sample-select" class="select-input" style="width: auto; min-width: 185px;" onchange="loadUserSample(this.value)">
@@ -179,19 +190,20 @@
       <!-- Step 2: 문장 확인하기 -->
       <div id="u-step-panel-2" class="hidden">
         <div class="card">
-          <h2 class="card-title">2. 문장별 요인 확인하기</h2>
+          <h2 class="card-title">2. 문장별 관련 요소 확인하기</h2>
           <p class="card-desc">
-            도구가 문장에서 찾은 요인을 제안해 드립니다. 내 뜻과 맞으면 <strong>[맞아요(승인)]</strong>를 누르고,
-            다르면 방향을 고치거나 <strong>[제외]</strong>해 주세요. 승인한 내용만 결과 지도에 나타납니다.
+            <span class="nb">뚜렷한 요인은 미리 골라 두었습니다.</span>
+            <span class="nb">내 생각과 다르면 <strong>[돕는다 / 막는다 / 둘 다 / 아니에요]</strong> 버튼으로 바로 바꾸어 주세요.</span>
+            <span class="nb"><strong>확인 필요</strong> 표시가 붙은 문장은 방향을 직접 골라 주셔야 결과에 반영됩니다.</span>
           </p>
 
           <div id="u-step2-summary" class="subtle-box"></div>
+          <div id="u-step2-empty-alert" class="notice-box is-danger hidden" role="alert"></div>
 
           <div class="filter-tabs">
             <button type="button" id="u-rev-all" class="tab-pill active" onclick="setUserReviewFilter('all')">전체 문장</button>
             <button type="button" id="u-rev-review" class="tab-pill" onclick="setUserReviewFilter('needsReview')">확인 필요만</button>
-            <button type="button" id="u-rev-approved" class="tab-pill" onclick="setUserReviewFilter('approved')">승인 완료만</button>
-            <button type="button" class="btn btn-sm" style="margin-left: auto;" onclick="approveAllClearUserCodes()">확인 필요 외 제안 일괄 승인</button>
+            <button type="button" id="u-rev-approved" class="tab-pill" onclick="setUserReviewFilter('approved')">선택된 요인만</button>
           </div>
 
           <div id="u-sentences-list"></div>
@@ -208,48 +220,48 @@
         <div id="u-kpi-row" class="kpi-row"></div>
 
         <div class="card">
-          <h2 class="card-title">3. 나의 협력수업 관계망 분석 결과</h2>
+          <h2 class="card-title">나의 협력수업 지도</h2>
           <p class="card-desc">
-            사서교사를 중심(기준 인물)으로, 승인하신 요인들이 어떤 환경 층위에서 수업을 돕거나 가로막는지 보여줍니다.
-            지도의 점이나 선을 누르면 내가 쓴 문장이 바로 보입니다.
+            <span class="nb">사서교사를 중심으로 힘이 되는 요소는 왼쪽,</span>
+            <span class="nb">어렵게 하는 요소는 오른쪽에 놓입니다.</span>
           </p>
 
-          <div class="map-layout" style="margin-bottom: 18px;">
-            <div class="map-canvas-box">
-              <div class="map-toolbar no-print">
-                <label class="checkbox-label" style="font-size: 0.9rem;">
-                  <input type="checkbox" id="u-toggle-all-actors" onchange="toggleUserShowAllActors(this.checked)" />
-                  <span>전체 보기 (내 이야기에 없는 요소 포함)</span>
-                </label>
-                <button type="button" class="btn btn-sm" onclick="resetUserMapZoom()">화면 맞춤</button>
-              </div>
-              <svg id="user-network-svg" class="network-svg" aria-label="나의 협력수업 관계망 지도"></svg>
-              <div class="map-legend">
-                <span class="legend-item"><span class="legend-line-help"></span>돕는 관계 (파랑 실선)</span>
-                <span class="legend-item"><span class="legend-line-hinder"></span>가로막는 관계 (주황 점선)</span>
-                <span class="legend-item"><span class="legend-line-both"></span>둘 다 (보라 일점쇄선)</span>
-                <span class="legend-item">원형: 사람·조직 / 사각형: 공간·제도·기술</span>
-              </div>
-            </div>
-            <aside id="user-map-inspector" class="inspector-panel"></aside>
+          <!-- 결과 요약 문장 + 가로막는 요인별 참고 다음 걸음 -->
+          <div id="u-result-summary" class="result-summary-card"></div>
+          <div id="u-next-steps" class="next-steps-box hidden"></div>
+
+          <!-- 새 협력수업 지도 (map_preview.html 시안 그대로) -->
+          <div id="user-eco-map-mount"></div>
+
+          <!-- 3단계: 체계별로 보기 -->
+          <div style="margin-top: 22px; margin-bottom: 18px;">
+            <h3 class="card-title" style="font-size: 1.04rem;">체계별로 보기</h3>
+            <p class="card-desc"><span class="nb">요소를 누르면</span> <span class="nb">위 지도에서 해당 요소가 빛나고 설명이 열립니다.</span></p>
+            <div id="user-systems-grid" class="systems-grid"></div>
           </div>
 
-          <!-- 승인 요인 요약 표 -->
-          <h3 class="card-title" style="font-size: 1rem;">승인한 요인별 근거 문장 정리</h3>
+          <!-- 확인한 요인별 근거 문장 표 보기 -->
+          <h3 class="card-title" style="font-size: 1rem;">확인한 요인별 근거 문장 정리</h3>
           <div id="u-approved-table-wrap" class="table-scroll" style="margin-bottom: 18px;"></div>
 
-          <!-- 자동 저장 상태 및 백업 다운로드 -->
+          <!-- 저장 상태 · 응답 번호 · 파일 보관 -->
           <div class="subtle-box no-print">
-            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;">
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px;">
               <div>
-                <strong>연구 데이터베이스 자동 저장 상태:</strong>
-                <span id="u-step3-sync-text">확인 중...</span>
+                <strong>저장 상태:</strong>
+                <span id="u-step3-sync-text">연구 참여에 동의하지 않아 이 브라우저에만 남아 있습니다.</span>
               </div>
               <div class="btn-group">
-                <button type="button" class="btn btn-sm" onclick="retryCloudAutoSave()">지금 다시 저장</button>
+                <button type="button" id="btn-retry-cloud-save" class="btn btn-sm" onclick="retryCloudAutoSave()">지금 다시 저장</button>
                 <button type="button" class="btn btn-sm" onclick="downloadAnonymousSubmissionJson()">내 응답 파일(.json) 보관</button>
                 <button type="button" class="btn btn-sm" onclick="window.print()">인쇄 / PDF</button>
               </div>
+            </div>
+            <div id="u-session-key-box" style="font-size: 0.88rem; color: var(--text-secondary); border-top: 1px solid var(--border-light); padding-top: 8px;">
+              <strong>내 응답 번호:</strong>
+              <code id="u-session-key-value" class="session-key-code">-</code>
+              <button type="button" class="btn btn-sm" style="min-height: 28px; padding: 2px 8px; margin-left: 6px;" onclick="copyUserSessionKey()">번호 복사</button>
+              <span style="margin-left: 6px;"><span class="nb">(연구 저장에 동의하신 경우,</span> <span class="nb">나중에 삭제를 요청할 때 이 번호를 알려 주세요.)</span></span>
             </div>
           </div>
 
@@ -263,20 +275,19 @@
     </section>
 
     <!-- =====================================================
-         모드 B: 공개된 전체 연구 결과 + 내 결과 함께 보기 (Firebase 실시간 연동)
+         모드 B: 공개된 전체 연구 결과 + 내 결과 함께 보기
     ====================================================== -->
     <section id="user-mode-public" class="hidden">
-      <div id="public-meta-bar" class="subtle-box">Firebase에서 최신 공개 결과를 불러오는 중입니다...</div>
+      <div id="public-meta-bar" class="subtle-box">최신 공개 결과를 불러오는 중입니다...</div>
 
       <div id="public-empty-state" class="card hidden">
         <h2 class="card-title">아직 표시할 전체 분석 결과가 없습니다</h2>
         <p class="card-desc">
-          관리자가 확정한 분석 결과가 Firebase에 올라오거나, [나의 상황 분석하기]에서 내 이야기를 분석하면 이곳에서 전체 관계망과 비교표를 함께 볼 수 있습니다.
+          <span class="nb">공개된 분석 결과가 아직 없거나,</span>
+          <span class="nb">[나의 상황 분석하기]에서 내 이야기를 분석하면 이곳에서 전체 지도와 비교표를 함께 볼 수 있습니다.</span>
         </p>
         <div class="btn-group">
-          <input id="local-public-json-input" type="file" accept=".json,application/json" class="hidden" onchange="handleLocalPublicJsonUpload(event)" />
-          <button type="button" class="btn" onclick="refreshLivePublicResults()">Firebase 최신 결과 다시 불러오기</button>
-          <button type="button" class="btn" onclick="document.getElementById('local-public-json-input').click()">public.json 파일 직접 열기</button>
+          <button type="button" class="btn" onclick="refreshLivePublicResults()">최신 결과 다시 불러오기</button>
           <button type="button" class="btn btn-primary" onclick="switchUserMainMode('write')">나의 상황 먼저 분석해보기</button>
         </div>
       </div>
@@ -310,31 +321,19 @@
 
         <div class="card">
           <div class="filter-tabs no-print">
-            <button type="button" id="pub-tab-map" class="tab-pill active" onclick="switchPublicTab('map')">전체 관계망 지도</button>
-            <button type="button" id="pub-tab-translation" class="tab-pill" onclick="switchPublicTab('translation')">번역 과정 4단계</button>
-            <button type="button" id="pub-tab-compare" class="tab-pill" onclick="switchPublicTab('compare')">행위자 × 인터뷰 비교표</button>
+            <button type="button" id="pub-tab-map" class="tab-pill active" onclick="switchPublicTab('map')">전체 협력수업 지도</button>
+            <button type="button" id="pub-tab-systems" class="tab-pill" onclick="switchPublicTab('systems')">체계별로 보기</button>
+            <button type="button" id="pub-tab-compare" class="tab-pill" onclick="switchPublicTab('compare')">관련 요소 × 참여자 비교표</button>
           </div>
 
           <div id="pub-panel-map">
-            <div class="map-layout">
-              <div class="map-canvas-box">
-                <div class="map-toolbar no-print">
-                  <span style="font-weight: 600;">공개 결과 동심원 지도 (기준: 사서교사)</span>
-                  <button type="button" class="btn btn-sm" onclick="resetPublicMapZoom()">화면 맞춤</button>
-                </div>
-                <svg id="public-network-svg" class="network-svg" aria-label="공개 관계망 지도"></svg>
-                <div class="map-legend">
-                  <span class="legend-item"><span class="legend-line-help"></span>돕는 관계 (파랑 실선)</span>
-                  <span class="legend-item"><span class="legend-line-hinder"></span>가로막는 관계 (주황 점선)</span>
-                  <span class="legend-item"><span class="legend-line-both"></span>둘 다 (보라 일점쇄선)</span>
-                </div>
-              </div>
-              <aside id="public-map-inspector" class="inspector-panel"></aside>
-            </div>
+            <h2 class="card-title" style="margin-bottom: 10px;">함께 보는 협력수업 지도</h2>
+            <div id="public-eco-map-mount"></div>
           </div>
 
-          <div id="pub-panel-translation" class="hidden">
-            <div id="public-translation-grid" class="translation-grid"></div>
+          <div id="pub-panel-systems" class="hidden">
+            <p class="card-desc"><span class="nb">다섯 체계별로 힘이 되는 것과 어려운 것을 나누어 보여줍니다.</span> <span class="nb">요소를 누르면 지도에서 빛납니다.</span></p>
+            <div id="public-systems-grid" class="systems-grid"></div>
           </div>
 
           <div id="pub-panel-compare" class="hidden">
@@ -347,11 +346,11 @@
 
   </main>
 
-  <!-- 하단 푸터: 연구자/관리자 전용 별도 창 진입 링크 -->
+  <!-- 하단 푸터: 연구자/관리자 전용 화면 링크 -->
   <footer class="site-footer no-print">
     <div class="footer-inner">
       <span>학교도서관 협력수업 관계망 탐색기 · 익명 자가 분석 및 공개 결과 열람</span>
-      <a href="admin.html" target="_blank" rel="noopener" class="footer-admin-link">연구자·관리자 전용 창 열기 (인증코드 필요)</a>
+      <a href="admin.html" target="_blank" rel="noopener" class="footer-admin-link">연구자·관리자 전용 화면 열기</a>
     </div>
   </footer>
 
