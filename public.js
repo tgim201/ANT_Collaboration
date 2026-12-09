@@ -9,6 +9,7 @@
 
   const S = window.ANTShared;
   const USER_DRAFT_KEY = 'ant_user_anonymous_draft_v1';
+  const USER_INTRO_DISMISSED_KEY = 'ant_user_intro_dismissed_v1';
 
   const USER_SAMPLES = {
     mid: {
@@ -97,8 +98,58 @@
     syncUserFormFromDraft();
     updateConsentAndStorageNotice();
     updateWritingGuideHints(userDraft.transcript);
+    initIntroModalOnFirstVisit();
     await loadPublicResultsFromServer();
   });
+
+  // ============================================================================
+  // 0. 최초 접속 프로그램 소개 팝업 (다시 보지 않기 지원)
+  // ============================================================================
+  function shouldShowIntroModal() {
+    try {
+      return localStorage.getItem(USER_INTRO_DISMISSED_KEY) !== '1';
+    } catch (_) {
+      return true;
+    }
+  }
+
+  function openIntroModal() {
+    const modal = document.getElementById('intro-modal-backdrop');
+    if (!modal) return;
+    modal.classList.remove('hidden');
+    const startBtn = document.getElementById('btn-intro-start');
+    if (startBtn) startBtn.focus();
+  }
+
+  function dismissIntroModal(neverShowAgain) {
+    if (neverShowAgain) {
+      try {
+        localStorage.setItem(USER_INTRO_DISMISSED_KEY, '1');
+      } catch (_) {}
+    }
+    const modal = document.getElementById('intro-modal-backdrop');
+    if (modal) modal.classList.add('hidden');
+  }
+
+  function onIntroBackdropClick(event) {
+    if (event && event.target && event.target.id === 'intro-modal-backdrop') {
+      dismissIntroModal(false);
+    }
+  }
+
+  function initIntroModalOnFirstVisit() {
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const modal = document.getElementById('intro-modal-backdrop');
+        if (modal && !modal.classList.contains('hidden')) {
+          dismissIntroModal(false);
+        }
+      }
+    });
+    if (shouldShowIntroModal()) {
+      openIntroModal();
+    }
+  }
 
   // ============================================================================
   // 1. 모드 전환 (나의 상황 분석하기 <-> 공개된 전체 결과 보기)
@@ -1224,6 +1275,9 @@
   }
 
   Object.assign(window, {
+    openIntroModal,
+    dismissIntroModal,
+    onIntroBackdropClick,
     switchUserMainMode,
     saveUserDraft,
     onConsentChange,

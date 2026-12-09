@@ -344,13 +344,67 @@
 
   </main>
 
-  <!-- 하단 푸터: 연구자/관리자 전용 화면 링크 -->
+  <!-- 하단 푸터: 프로그램 안내 및 연구자/관리자 전용 화면 링크 -->
   <footer class="site-footer no-print">
     <div class="footer-inner">
       <span>학교도서관 협력수업 관계망 탐색기 · 익명 자가 분석 및 공개 결과 열람</span>
-      <a href="admin.html" target="_blank" rel="noopener" class="footer-admin-link">연구자·관리자 전용 화면 열기</a>
+      <div class="footer-links">
+        <button type="button" class="footer-link-btn" onclick="openIntroModal()">프로그램 소개 보기</button>
+        <a href="admin.html" target="_blank" rel="noopener" class="footer-admin-link">연구자·관리자 전용 화면 열기</a>
+      </div>
     </div>
   </footer>
+
+  <!-- 최초 접속 안내 팝업 (다시 보지 않기 선택 시 브라우저에 기억) -->
+  <div
+    id="intro-modal-backdrop"
+    class="intro-modal-backdrop hidden no-print"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="intro-modal-title"
+    onclick="onIntroBackdropClick(event)"
+  >
+    <div class="intro-modal-card">
+      <div class="intro-modal-head">
+        <h2 id="intro-modal-title" class="intro-modal-title">학교도서관 협력수업 관계망 탐색기 안내</h2>
+        <button type="button" class="intro-modal-close" aria-label="안내 닫기" onclick="dismissIntroModal(false)">×</button>
+      </div>
+
+      <div class="intro-modal-items">
+        <section class="intro-modal-item">
+          <h3>이 프로그램은 무엇인가요?</h3>
+          <p>
+            <span class="nb">학교 현장에서 겪은 협력수업 이야기를 편하게 적으면,</span>
+            <span class="nb">협력을 돕는 요소와 어렵게 하는 요소를</span>
+            <span class="nb">관계망 지도로 정리해 주는 익명 도구입니다.</span>
+          </p>
+        </section>
+
+        <section class="intro-modal-item is-ant">
+          <h3>ANT(행위자-네트워크 이론) 분석이란?</h3>
+          <p>
+            <span class="nb">교사·학생·교장 같은 <strong>사람</strong>뿐 아니라</span>
+            <span class="nb">시간표·도서관 공간·예산·디지털 도구·제도 같은 <strong>환경과 조건</strong>도</span>
+            <span class="nb">수업에 힘을 보태거나 가로막는 하나의 주체로 함께 살펴보는 관점입니다.</span>
+          </p>
+        </section>
+
+        <section class="intro-modal-item is-eco">
+          <h3>생태체계이론이란?</h3>
+          <p>
+            <span class="nb">사서교사를 중심으로 가까이에서 <strong>직접 만나는 사람·공간</strong>(미시)부터</span>
+            <span class="nb">교내 <strong>연결</strong>(중간), 학교 <strong>바깥 결정</strong>(외), 사회의 <strong>제도·분위기</strong>(거시),</span>
+            <span class="nb"><strong>시간에 따른 변화</strong>(시간)까지 다섯 겹으로 나누어 이해하는 틀입니다.</span>
+          </p>
+        </section>
+      </div>
+
+      <div class="intro-modal-foot">
+        <button type="button" id="btn-intro-never" class="btn" onclick="dismissIntroModal(true)">다시 보지 않기</button>
+        <button type="button" id="btn-intro-start" class="btn btn-primary" onclick="dismissIntroModal(false)">확인하고 시작하기</button>
+      </div>
+    </div>
+  </div>
 
   <div id="toast-container" aria-live="polite"></div>
 
