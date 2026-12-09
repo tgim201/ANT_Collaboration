@@ -1,24 +1,33 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    // 1. 일반 이용자 익명 응답 수신함 (일반 이용자는 작성만 가능, 관리자는 읽기·관리 가능)
+    // 특정 관리자 UID만 허용 (TODO_USER.md 안내에 따라 실제 관리자 UID로 교체 후 게시)
+    function isAdmin() {
+      return request.auth != null && request.auth.uid == 'ADMIN_UID_HERE';
+    }
+
+    // 1. 일반 이용자 익명 응답 수신함
     match /submissions/{docId} {
-      allow create: if request.resource.data.keys().hasAll(['transcript', 'submittedAt'])
+      // 연구 참여 동의(consentResearch == true)가 명시된 경우에만 생성 허용, 길이 제한 유지
+      allow create: if request.resource.data.keys().hasAll(['transcript', 'submittedAt', 'consentResearch'])
+                    && request.resource.data.consentResearch == true
                     && request.resource.data.transcript is string
                     && request.resource.data.transcript.size() > 0
                     && request.resource.data.transcript.size() <= 30000;
-      allow read, update, delete: if request.auth != null;
+
+      // 읽기·수정·삭제는 지정된 관리자 UID만 허용
+      allow read, update, delete: if isAdmin();
     }
 
-    // 2. 관리자 오프라인·수합 인터뷰 자동 저장 (관리자 로그인 계정만 읽기·쓰기 가능)
+    // 2. 관리자 오프라인·수합 인터뷰 자동 백업 (지정된 관리자 UID만 허용)
     match /admin_interviews/{docId} {
-      allow read, write: if request.auth != null;
+      allow read, write: if isAdmin();
     }
 
-    // 3. 공개된 전체 분석 결과 (원문 제외 — 일반 이용자 누구나 열람, 관리자만 자동 업로드)
+    // 3. 공개된 전체 분석 결과 (원문 제외 — 누구나 읽기, 지정된 관리자 UID만 쓰기)
     match /public_results/{docId} {
       allow read: if true;
-      allow write: if request.auth != null;
+      allow write: if isAdmin();
     }
 
     // 그 외 모든 경로 차단

@@ -2454,6 +2454,17 @@
     S.showToast('관리자 로그아웃되었습니다.');
   }
 
+  function normalizeIncomingUserCodesForAdminReview(rawCodes) {
+    return (Array.isArray(rawCodes) ? rawCodes : []).map((c) => {
+      const isExcluded = c && c.status === 'excluded';
+      return {
+        ...c,
+        status: isExcluded ? 'excluded' : 'suggested',
+        needsReview: Boolean((c && c.needsReview) || (c && c.direction === '판단 보류'))
+      };
+    });
+  }
+
   function handleUserSubmissionsUpload(event) {
     const files = Array.from(event.target.files || []);
     if (files.length === 0) return;
@@ -2485,10 +2496,10 @@
                   interviewDate: parsed.interviewDate || new Date().toISOString().slice(0, 10),
                   consentResearch: true,
                   consentQuote: Boolean(parsed.consentQuote),
-                  memo: `일반 이용자 익명 응답 (${file.name})`,
+                  memo: `일반 이용자 익명 응답 · 1차 자동 해석(관리자 검토 필요, ${file.name})`,
                   transcript: parsed.transcript,
                   sentences: Array.isArray(parsed.sentences) ? parsed.sentences : [],
-                  codes: Array.isArray(parsed.codes) ? parsed.codes : [],
+                  codes: normalizeIncomingUserCodesForAdminReview(parsed.codes),
                   status: '입력됨',
                   anonymizedChecked: false
                 },
@@ -2711,7 +2722,7 @@
         if (existing.status === '입력됨' && doc._docId !== existing.firebaseDocId && doc.stage === 'completed') {
           existing.transcript = doc.transcript;
           existing.sentences = Array.isArray(sentences) ? sentences : existing.sentences;
-          existing.codes = Array.isArray(codes) ? codes : existing.codes;
+          existing.codes = Array.isArray(codes) ? normalizeIncomingUserCodesForAdminReview(codes) : existing.codes;
           existing.firebaseDocId = doc._docId;
           existing.updatedAt = new Date().toISOString();
           updated += 1;
@@ -2732,10 +2743,10 @@
           interviewDate: doc.interviewDate || String(doc.submittedAt || '').slice(0, 10),
           consentResearch: true,
           consentQuote: Boolean(doc.consentQuote),
-          memo: `Firebase 온라인 익명 응답 (${doc.stage === 'completed' ? '분석 완료' : '1차 입력'})`,
+          memo: 'Firebase 온라인 익명 응답 (1차 자동 해석 · 관리자 검토 필요)',
           transcript: doc.transcript,
           sentences: Array.isArray(sentences) ? sentences : [],
-          codes: Array.isArray(codes) ? codes : [],
+          codes: normalizeIncomingUserCodesForAdminReview(codes),
           status: '입력됨',
           anonymizedChecked: false,
           firebaseDocId: doc._docId || '',

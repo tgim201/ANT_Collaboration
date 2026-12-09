@@ -238,6 +238,10 @@ a {
   gap: 8px;
 }
 
+.stepper.is-two-step {
+  grid-template-columns: repeat(2, 1fr);
+}
+
 .step-btn {
   display: flex;
   align-items: center;
@@ -1501,17 +1505,25 @@ a {
 }
 
 /* 관리자 연구자용 선택 분석 접기 */
-.admin-optional-details {
-  border: 1px solid var(--border-light);
+.admin-optional-details,
+.optional-review-details {
+  border: 1px solid var(--border-default);
   border-radius: var(--radius-sm);
   padding: 12px 14px;
   background: #f8fafc;
+  margin-bottom: 16px;
 }
 
-.admin-optional-details > summary {
+.admin-optional-details > summary,
+.optional-review-details > summary {
   cursor: pointer;
   font-weight: 700;
   color: var(--text-secondary);
+}
+
+.optional-review-details[open] > summary {
+  margin-bottom: 12px;
+  color: var(--text-primary);
 }
 
 @media (max-width: 860px) {

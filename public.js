@@ -1,8 +1,8 @@
 /**
- * public.js — 일반 이용자 익명 작성·분석 및 공개된 전체 결과 열람 화면
- * - 연구 참여 동의가 체크된 경우에만 연구 보관함으로 전송하며, 동의하지 않아도 모든 분석과 결과 보기를 이용할 수 있습니다.
- * - 19개 생태체계 요소 기준, 예전 ID(:replaces)는 표시 시에만 새 ID로 해석(저장 데이터 유지)
- * - 협력수업 지도(map_preview.html 시안 동일 구현) 및 다섯 체계별로 보기 제공
+ * public.js — 일반 이용자 익명 작성·즉시 분석 및 공개된 전체 결과 열람 화면
+ * - 1단계(이야기 쓰기) → 2단계(내 협력수업 지도 바로 보기) 2단계 간편 흐름
+ * - 프로그램이 1차로 자동 해석하여 지도를 바로 그리며, 원하면 결과 화면 아래 접힌 영역에서 선택 수정 가능
+ * - 연구 참여 동의가 체크된 경우에만 연구 보관함으로 전송(관리자 화면에서 연구자가 검토·수정)
  */
 (function () {
   'use strict';
@@ -68,7 +68,7 @@
 
   const baseActors = S.parseTTLActors(S.DEFAULT_TTL_CONTENT);
   let userMainMode = 'write'; // 'write' | 'public'
-  let userStep = 1;
+  let userStep = 1; // 1: 쓰기, 2: 지도 결과 바로 보기
   let userReviewFilter = 'all';
   let userMapController = null;
 
@@ -115,7 +115,7 @@
       btnP.className = mode === 'public' ? 'btn btn-sm btn-primary' : 'btn btn-sm';
     }
 
-    if (mode === 'write' && userStep === 3) renderUserStep3();
+    if (mode === 'write' && userStep === 2) renderUserResults();
     if (mode === 'public') {
       refreshLivePublicResults(true);
     }
@@ -261,7 +261,7 @@
 
     if (!userDraft.transcript.trim()) return { ok: false, skipped: true };
 
-    const approvedCodes = getUserApprovedCodes();
+    const activeCodes = getUserApprovedCodes();
     const signature = JSON.stringify({
       stage: stageLabel,
       transcript: userDraft.transcript,
@@ -271,7 +271,7 @@
       region: userDraft.region,
       consentResearch: true,
       consentQuote: Boolean(userDraft.consentQuote),
-      approved: approvedCodes.map((c) => [c.actorId, c.direction, c.systemLayer, c.quote, Boolean(c.userConfirmed)])
+      codes: activeCodes.map((c) => [c.actorId, c.direction, c.systemLayer, c.quote, Boolean(c.userConfirmed)])
     });
 
     if (!force && signature === lastSyncedSignature) {
@@ -294,7 +294,7 @@
       transcript: userDraft.transcript,
       sentencesJson: JSON.stringify(userDraft.sentences || []),
       codesJson: JSON.stringify(userDraft.codes || []),
-      approvedCount: approvedCodes.length
+      approvedCount: activeCodes.length
     };
 
     const res = await S.FirestoreClient.createSubmission(payload);
@@ -398,7 +398,7 @@
     syncUserFormFromDraft();
     saveUserDraft();
     updateWritingGuideHints(s.transcript);
-    S.showToast('예시 이야기를 불러왔습니다. [내 이야기 분석하기]를 눌러 확인해 보세요.');
+    S.showToast('예시 이야기를 불러왔습니다. [내 이야기 분석하고 지도 보기]를 눌러 보세요.');
   }
 
   function clearUserDraft() {
@@ -425,18 +425,17 @@
   }
 
   // ============================================================================
-  // 3. 일반 이용자 문장 분리 · 서술어 기반 제안 · 미리 선택 + 직접 확인 구분
+  // 3. 1차 자동 해석 → 바로 지도 보기 (문장 확인은 선택 접기 영역으로 제공)
   // ============================================================================
   function suggestUserCodesForSentence(sObj) {
     const rawList = S.suggestCodesForSentence(sObj, baseActors, S.DEFAULT_DICTIONARY, { idPrefix: 'ucode' });
-    return rawList.map((c) => {
-      const isClear = !c.needsReview && c.direction !== '판단 보류';
-      return {
-        ...c,
-        status: isClear ? 'approved' : 'suggested',
-        userConfirmed: false
-      };
-    });
+    return rawList.map((c) => ({
+      ...c,
+      // 1차 프로그램 자동 해석 결과를 바로 지도에 반영 (방향이 애매한 '판단 보류'는 지도 아래 별도 표시)
+      // userConfirmed: false로 기록하여 관리자 화면에서 연구자가 별도 검토·수정할 수 있게 함
+      status: 'approved',
+      userConfirmed: false
+    }));
   }
 
   function startUserAnalysis() {
@@ -459,56 +458,35 @@
     }
 
     userReviewFilter = 'all';
-    const emptyAlert = document.getElementById('u-step2-empty-alert');
-    if (emptyAlert) emptyAlert.classList.add('hidden');
-    goUserStep(2);
+    const optDet = document.getElementById('u-optional-review-details');
+    if (optDet) optDet.open = false;
 
-    if (userDraft.consentResearch === true) {
-      autoSaveToFirestore('analyzed', false);
-    } else {
-      updateConsentAndStorageNotice();
-    }
+    // 1단계 작성 후 곧바로 협력수업 지도 결과 화면으로 이동
+    goUserStep(2);
   }
 
   function goUserStep(stepNum) {
-    if (stepNum === 2 && userDraft.sentences.length === 0) {
+    const normalizedStep = stepNum >= 2 ? 2 : 1;
+
+    if (normalizedStep === 2 && userDraft.sentences.length === 0) {
       if (document.getElementById('u-transcript')?.value.trim()) {
         startUserAnalysis();
         return;
       }
-      S.showToast('먼저 1단계에서 이야기를 입력하고 [내 이야기 분석하기]를 눌러주세요.');
+      S.showToast('먼저 1단계에서 이야기를 입력하고 [내 이야기 분석하고 지도 보기]를 눌러주세요.');
       return;
     }
 
-    if (stepNum === 3) {
-      if (userDraft.sentences.length === 0) {
-        S.showToast('먼저 1단계에서 이야기를 입력하고 분석을 시작해 주세요.');
-        return;
-      }
-      if (getUserApprovedCodes().length === 0) {
-        if (userStep !== 2) {
-          goUserStep(2);
-        }
-        const alertBox = document.getElementById('u-step2-empty-alert');
-        if (alertBox) {
-          alertBox.innerHTML =
-            '<strong>선택된 요인이 아직 0건입니다.</strong> 아래 문장에서 <strong>[돕는다 / 막는다 / 둘 다]</strong> 중 하나를 고르거나, ' +
-            '<strong>[+ 이 문장에 요소 직접 추가]</strong> 버튼으로 요인을 1개 이상 추가한 뒤 결과를 확인해 주세요.';
-          alertBox.classList.remove('hidden');
-        }
-        S.showToast('결과를 보려면 문장에서 요인을 1개 이상 선택하거나 직접 추가해 주세요.');
-        return;
-      }
-    }
-
-    userStep = stepNum;
-    [1, 2, 3].forEach((n) => {
-      document.getElementById(`u-step-panel-${n}`).classList.toggle('hidden', n !== stepNum);
-      document.getElementById(`u-step-btn-${n}`).classList.toggle('active', n === stepNum);
+    userStep = normalizedStep;
+    [1, 2].forEach((n) => {
+      const panel = document.getElementById(`u-step-panel-${n}`);
+      const btn = document.getElementById(`u-step-btn-${n}`);
+      if (panel) panel.classList.toggle('hidden', n !== normalizedStep);
+      if (btn) btn.classList.toggle('active', n === normalizedStep);
     });
-    if (stepNum === 2) renderUserStep2();
-    if (stepNum === 3) {
-      renderUserStep3();
+
+    if (normalizedStep === 2) {
+      renderUserResults();
       if (userDraft.consentResearch === true) {
         autoSaveToFirestore('completed', false);
       } else {
@@ -525,7 +503,7 @@
       const el = document.getElementById(id);
       if (el) el.classList.toggle('active', m === mode);
     });
-    renderUserStep2();
+    renderOptionalReviewList();
   }
 
   function getPlainLayerLabel(layerKey) {
@@ -538,26 +516,20 @@
     return `${layerObj.plainLabel} (${layerObj.label}) — ${layerObj.plainDesc}`;
   }
 
-  function renderUserStep2() {
+  function renderOptionalReviewList() {
     const sumEl = document.getElementById('u-step2-summary');
     const listEl = document.getElementById('u-sentences-list');
-    const emptyAlert = document.getElementById('u-step2-empty-alert');
     if (!sumEl || !listEl) return;
 
     const approvedCodes = getUserApprovedCodes();
+    const directionalN = approvedCodes.filter((c) => c.direction !== '판단 보류').length;
+    const holdN = approvedCodes.filter((c) => c.direction === '판단 보류').length;
     const confirmedN = approvedCodes.filter((c) => c.userConfirmed).length;
-    const preselectedN = approvedCodes.length - confirmedN;
-    const reviewN = userDraft.codes.filter((c) => c.status === 'suggested').length;
-
-    if (emptyAlert && approvedCodes.length > 0) {
-      emptyAlert.classList.add('hidden');
-    }
 
     sumEl.innerHTML =
       `문장 <strong>${userDraft.sentences.length}</strong>개 · ` +
-      `<span style="color:var(--help-color);">선택된 요인 <strong>${approvedCodes.length}</strong>건</span> ` +
-      `(미리 선택 ${preselectedN} · 직접 확인 ${confirmedN}) · ` +
-      `확인 필요 <strong>${reviewN}</strong>건`;
+      `<span style="color:var(--help-color);">지도 반영 <strong>${directionalN}</strong>건</span> · ` +
+      `방향 미정 <strong>${holdN}</strong>건 · 직접 수정 <strong>${confirmedN}</strong>건`;
 
     const selectableActors = baseActors.filter((a) => a.id !== 'TeacherLibrarian');
     const actorOpts = (selId) => {
@@ -573,28 +545,11 @@
         .join('');
     };
 
-    let zeroGuideHtml = '';
-    if (userDraft.codes.length === 0) {
-      zeroGuideHtml = `
-        <div class="notice-box" style="margin-bottom: 14px;">
-          <strong>자동으로 찾은 관련 요소가 없습니다.</strong>
-          <div style="margin-top: 6px; font-size: 0.9rem;">
-            아래 문장의 <strong>[+ 이 문장에 요소 직접 추가]</strong> 버튼으로 직접 고르거나, 1단계로 돌아가 아래와 같은 표현을 덧붙여 보실 수 있습니다:
-            <ul style="margin: 6px 0 0; padding-left: 18px;">
-              <li>"국어 선생님과 수행평가를 함께 준비했어요."</li>
-              <li>"협의할 시간을 내기가 어려웠어요."</li>
-              <li>"교장선생님이 예산 지원을 넉넉히 해 주셨어요."</li>
-            </ul>
-          </div>
-        </div>
-      `;
-    }
-
     const cards = [];
     userDraft.sentences.forEach((sObj, idx) => {
       const sCodes = userDraft.codes.filter((c) => c.sentenceId === sObj.id);
       const visible = sCodes.filter((c) => {
-        if (userReviewFilter === 'needsReview') return c.status === 'suggested';
+        if (userReviewFilter === 'needsReview') return c.status !== 'excluded' && c.direction === '판단 보류';
         if (userReviewFilter === 'approved') return c.status === 'approved';
         return true;
       });
@@ -610,23 +565,23 @@
                 const actorLabel = actorObj ? actorObj.label : c.actorId;
                 const isApproved = c.status === 'approved';
                 const isExcluded = c.status === 'excluded';
-                const isNeedsReview = c.status === 'suggested';
+                const isHold = isApproved && c.direction === '판단 보류';
 
-                const stBadge = isApproved
-                  ? c.userConfirmed
-                    ? '<span class="badge badge-approved">직접 확인함</span>'
-                    : '<span class="badge badge-new">미리 선택됨</span>'
-                  : isExcluded
+                const stBadge = isExcluded
                   ? '<span class="badge badge-hold">제외됨</span>'
-                  : '<span class="badge badge-review">확인 필요</span>';
+                  : isHold
+                  ? '<span class="badge badge-review">방향 미정</span>'
+                  : c.userConfirmed
+                  ? '<span class="badge badge-approved">직접 수정함</span>'
+                  : '<span class="badge badge-new">자동 해석</span>';
 
                 return `
-                  <div class="code-item status-${S.escapeHtml(c.status)} ${isNeedsReview ? 'needs-review' : ''}">
+                  <div class="code-item status-${S.escapeHtml(c.status)} ${isHold ? 'needs-review' : ''}">
                     <div class="code-item-top">
                       <div class="btn-group">
                         <strong style="font-size: 0.98rem;">${S.escapeHtml(actorLabel)}</strong>
                         ${stBadge}
-                        ${isApproved ? `<span class="badge ${S.getDirectionBadgeClass(c.direction)}">${S.escapeHtml(c.direction)}</span>` : ''}
+                        ${isApproved && !isHold ? `<span class="badge ${S.getDirectionBadgeClass(c.direction)}">${S.escapeHtml(c.direction)}</span>` : ''}
                       </div>
                       <div class="dir-choice-group" role="group" aria-label="${S.escapeHtml(actorLabel)} 영향 방향 선택">
                         <button type="button" class="btn btn-sm btn-dir-help ${isApproved && c.direction === '돕는다' ? 'is-active' : ''}" onclick="chooseUserCodeDirection('${S.escapeHtml(c.id)}', '돕는다')">돕는다</button>
@@ -636,10 +591,10 @@
                       </div>
                     </div>
                     ${
-                      isNeedsReview
+                      isHold
                         ? `<div style="font-size:0.86rem; color:var(--review-color); margin-bottom:6px;">${S.escapeHtml(
-                            c.reviewReason || '문맥 확인 필요'
-                          )} — 위 버튼 중 하나를 골라 주세요.</div>`
+                            c.reviewReason || '방향이 뚜렷하지 않아 지도 아래에 따로 표시했습니다.'
+                          )}</div>`
                         : ''
                     }
                     <details class="code-more-details">
@@ -672,7 +627,15 @@
       `);
     });
 
-    listEl.innerHTML = zeroGuideHtml + (cards.length > 0 ? cards.join('') : `<div class="empty-suggestion">해당 조건의 문장이 없습니다.</div>`);
+    listEl.innerHTML = cards.length > 0 ? cards.join('') : `<div class="empty-suggestion">해당 조건의 문장이 없습니다.</div>`;
+  }
+
+  function syncAfterOptionalEdit() {
+    saveUserDraft();
+    renderUserResults();
+    if (userDraft.consentResearch === true) {
+      autoSaveToFirestore('completed', false);
+    }
   }
 
   function chooseUserCodeDirection(codeId, direction) {
@@ -682,8 +645,7 @@
     c.status = 'approved';
     c.needsReview = false;
     c.userConfirmed = true;
-    saveUserDraft();
-    renderUserStep2();
+    syncAfterOptionalEdit();
   }
 
   function excludeUserCode(codeId) {
@@ -691,8 +653,7 @@
     if (!c) return;
     c.status = 'excluded';
     c.userConfirmed = true;
-    saveUserDraft();
-    renderUserStep2();
+    syncAfterOptionalEdit();
   }
 
   function setUserCodeStatus(codeId, st) {
@@ -700,8 +661,7 @@
     if (!c) return;
     c.status = st;
     c.userConfirmed = true;
-    saveUserDraft();
-    renderUserStep2();
+    syncAfterOptionalEdit();
   }
 
   function updateUserCodeProp(codeId, prop, val) {
@@ -713,8 +673,7 @@
       const a = baseActors.find((x) => x.id === val);
       if (a) c.systemLayer = a.defaultLayer;
     }
-    saveUserDraft();
-    renderUserStep2();
+    syncAfterOptionalEdit();
   }
 
   function addUserManualCode(sentenceId) {
@@ -734,9 +693,8 @@
       reviewReason: '',
       matchedTerm: ''
     });
-    saveUserDraft();
-    renderUserStep2();
-    S.showToast('새 요소를 추가했습니다. [자세히]에서 요소와 영향 범위를 바꿀 수 있습니다.');
+    syncAfterOptionalEdit();
+    S.showToast('새 요소를 추가해 지도에 반영했습니다.');
   }
 
   // ============================================================================
@@ -820,6 +778,7 @@
     const summaryEl = document.getElementById('u-result-summary');
     const nextEl = document.getElementById('u-next-steps');
     const nodes = (mapData && mapData.nodes) || [];
+    const holdNodes = (mapData && mapData.holdOnlyNodes) || [];
 
     const helpActors = nodes.filter((n) => n.kind === 'help').sort((a, b) => b.h - a.h);
     const hinderActors = nodes.filter((n) => n.kind === 'block').sort((a, b) => b.b - a.b);
@@ -828,21 +787,30 @@
     const fmtNames = (arr) => arr.slice(0, 3).map((x) => x.name).join(', ');
 
     if (summaryEl) {
-      const helpPart =
-        helpActors.length > 0
-          ? `협력을 돕는 것은 <strong>${helpActors.length}가지</strong>(${S.escapeHtml(fmtNames(helpActors))}${helpActors.length > 3 ? ' 등' : ''})`
-          : '협력을 돕는 요인은 아직 선택되지 않았고';
-      const hinderPart =
-        hinderActors.length > 0
-          ? `어렵게 하는 것은 <strong>${hinderActors.length}가지</strong>(${S.escapeHtml(fmtNames(hinderActors))}${hinderActors.length > 3 ? ' 등' : ''})`
-          : '어렵게 하는 요인은 아직 선택되지 않았습니다';
-      const bothPart =
-        bothActors.length > 0
-          ? ` 힘도 되고 어렵게도 하는 요소는 <strong>${bothActors.length}가지</strong>(${S.escapeHtml(fmtNames(bothActors))})입니다.`
-          : '';
+      if (nodes.length === 0 && holdNodes.length === 0) {
+        summaryEl.classList.add('hidden');
+      } else {
+        summaryEl.classList.remove('hidden');
+        const helpPart =
+          helpActors.length > 0
+            ? `협력을 돕는 것은 <strong>${helpActors.length}가지</strong>(${S.escapeHtml(fmtNames(helpActors))}${helpActors.length > 3 ? ' 등' : ''})`
+            : '협력을 돕는 요인은 아직 뚜렷하게 잡히지 않았고';
+        const hinderPart =
+          hinderActors.length > 0
+            ? `어렵게 하는 것은 <strong>${hinderActors.length}가지</strong>(${S.escapeHtml(fmtNames(hinderActors))}${hinderActors.length > 3 ? ' 등' : ''})`
+            : '어렵게 하는 요인은 아직 뚜렷하게 잡히지 않았습니다';
+        const bothPart =
+          bothActors.length > 0
+            ? ` 힘도 되고 어렵게도 하는 요소는 <strong>${bothActors.length}가지</strong>(${S.escapeHtml(fmtNames(bothActors))})입니다.`
+            : '';
+        const holdPart =
+          holdNodes.length > 0
+            ? ` 방향이 애매한 요소 <strong>${holdNodes.length}가지</strong>는 지도 아래에 따로 모아 두었습니다.`
+            : '';
 
-      summaryEl.innerHTML =
-        `<strong>한눈에 보는 요약:</strong> 지금 이야기에서는 ${helpPart}, ${hinderPart}${hinderActors.length > 0 ? '입니다.' : ''}${bothPart}`;
+        summaryEl.innerHTML =
+          `<strong>한눈에 보는 요약:</strong> 지금 이야기에서는 ${helpPart}, ${hinderPart}${hinderActors.length > 0 ? '입니다.' : ''}${bothPart}${holdPart}`;
+      }
     }
 
     if (nextEl) {
@@ -867,15 +835,20 @@
     }
   }
 
-  function renderUserStep3() {
+  function renderUserResults() {
     const approved = getUserApprovedCodes();
+    const zeroGuide = document.getElementById('u-zero-match-guide');
+    if (zeroGuide) {
+      zeroGuide.classList.toggle('hidden', approved.length > 0);
+    }
+
     const kpi = document.getElementById('u-kpi-row');
     if (kpi) {
       kpi.innerHTML = `
-        <div class="kpi-box"><div class="kpi-label">확인한 요인</div><div class="kpi-value">${approved.length}건</div></div>
+        <div class="kpi-box"><div class="kpi-label">찾은 요인</div><div class="kpi-value">${approved.length}건</div></div>
         <div class="kpi-box"><div class="kpi-label">수업을 돕는 요인</div><div class="kpi-value is-help">${approved.filter((c) => c.direction === '돕는다').length}건</div></div>
         <div class="kpi-box"><div class="kpi-label">어렵게 하는 요인</div><div class="kpi-value is-hinder">${approved.filter((c) => c.direction === '가로막는다').length}건</div></div>
-        <div class="kpi-box"><div class="kpi-label">둘 다 (복합)</div><div class="kpi-value" style="color:var(--both-color);">${approved.filter((c) => c.direction === '둘 다').length}건</div></div>
+        <div class="kpi-box"><div class="kpi-label">둘 다 / 방향 미정</div><div class="kpi-value" style="color:var(--both-color);">${approved.filter((c) => c.direction === '둘 다' || c.direction === '판단 보류').length}건</div></div>
       `;
     }
 
@@ -897,6 +870,8 @@
       }
     });
 
+    renderOptionalReviewList();
+
     const keyEl = document.getElementById('u-session-key-value');
     if (keyEl) keyEl.textContent = userDraft.sessionKey || '-';
 
@@ -905,12 +880,12 @@
     const tableWrap = document.getElementById('u-approved-table-wrap');
     if (tableWrap) {
       if (approved.length === 0) {
-        tableWrap.innerHTML = `<div class="empty-suggestion" style="margin:12px;">확인한 요인이 없습니다. 2단계에서 요인을 선택해 주세요.</div>`;
+        tableWrap.innerHTML = `<div class="empty-suggestion" style="margin:12px;">아직 자동으로 찾은 요인이 없습니다. 이야기를 조금 더 적어 보시거나 위 [직접 고쳐 보기]에서 요소를 추가할 수 있습니다.</div>`;
       } else {
         tableWrap.innerHTML = `
           <table class="data-table">
             <thead>
-              <tr><th>내가 쓴 문장</th><th>관련 요소</th><th>방향</th><th>영향 범위</th><th>확인</th></tr>
+              <tr><th>내가 쓴 문장</th><th>관련 요소</th><th>방향</th><th>영향 범위</th><th>구분</th></tr>
             </thead>
             <tbody>
               ${approved
@@ -918,7 +893,7 @@
                   const aLabel = getActorLabel(c.actorId);
                   const effLayer = S.resolveDisplaySystemLayer(c.actorId, c.systemLayer, baseActors);
                   const lLabel = getPlainLayerLabel(effLayer);
-                  const confText = c.userConfirmed ? '직접 확인' : '미리 선택';
+                  const confText = c.userConfirmed ? '직접 수정' : '자동 해석';
                   return `<tr><td>${S.escapeHtml(c.quote)}</td><td><strong>${S.escapeHtml(aLabel)}</strong></td><td><span class="badge ${S.getDirectionBadgeClass(c.direction)}">${S.escapeHtml(c.direction)}</span></td><td>${S.escapeHtml(lLabel)}</td><td><span class="badge ${c.userConfirmed ? 'badge-approved' : 'badge-new'}">${confText}</span></td></tr>`;
                 })
                 .join('')}
@@ -1071,7 +1046,6 @@
     return combined.filter((it) => fSchool === 'ALL' || it.schoolLevel === fSchool);
   }
 
-  // 공개 결과의 예전 actors 목록이 새 이름을 덮어쓰지 않도록 baseActors를 우선 반영
   function getPublicActors() {
     const merged = new Map();
     const replacesMap = S.buildReplacesMap(baseActors);
